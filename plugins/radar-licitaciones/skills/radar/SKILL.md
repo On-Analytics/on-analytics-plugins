@@ -17,7 +17,7 @@ Lee `references/esquema.md` antes de escribir. Tiene los campos exactos y qué e
 
 ## Antes de empezar
 
-1. **Herramientas.** Necesitas la base de datos de artefactos (`ArtifactData`) y las herramientas de SECOP `procesos_abiertos` y `referencia_de_datos`, que vienen del conector SECOP-Analista del plugin.
+1. **Herramientas.** Necesitas la base de datos de artefactos (`ArtifactData`) y las herramientas de SECOP `procesos_abiertos` y `referencia_de_datos` (y `resolver_proveedor` y `perfil_proveedor` si el usuario da su NIT), que vienen del conector SECOP-Analista del plugin.
    - Si faltan las de SECOP, dile al usuario que conecte el conector del plugin: en claude.ai, Customize → Plugins → radar-licitaciones → Connectors; en Claude Code, `/mcp`.
    - Si falta la de artefactos, dilo y detente.
 2. **La página.** Lista los artefactos del usuario y busca el título exacto «Radar de Licitaciones». Si no hay ninguna: para una búsqueda, no la instales todavía; para todo lo demás, instálala ya con la skill `instalar`, sin preguntar, y sigue: es parte de crear el radar, no un paso aparte. Si deja de existir a mitad de camino (una escritura falla con «not found»), reinstálala igual y vuelve a escribir. Si existe pero su etiqueta `radar-licitaciones-version` es distinta de la de `pagina.html` del plugin, actualízala con la skill `instalar` (sus datos se conservan), sin preguntar. Si hay varias, pregunta cuál.
@@ -41,11 +41,15 @@ No instales la página ni escribas en ella por una búsqueda: solo cuando el usu
 - Entiende qué ofrece el usuario, no solo la palabra que dijo. Las mejores frases salen de eso. Si hay perfil de la empresa, parte de él: ya dice qué ofrece, qué no hace, dónde trabaja y qué tamaño le sirve.
 - Busca, prueba y afina por tu cuenta, con las búsquedas que hagan falta, hasta tener lo mejor que permiten los datos. **No narres ese trabajo:** ni las pruebas, ni el ruido que quitaste, ni las frases que descartaste, ni los conteos intermedios.
 - Pregunta solo lo que no puedes deducir y que cambia el resultado. Una o dos preguntas a la vez.
+- **No anuncies lo que vas a revisar** («voy a revisar tu página y tu perfil»). A un usuario que aún no tiene radares no le nombres radar, página ni perfil: él pidió licitaciones. Si no hay perfil, simplemente pregunta.
 
 Los pasos de abajo son la guía; este objetivo manda cuando no alcancen.
 
 1. Si ya hay 5 radares, dilo y ofrece cambiar o borrar uno. No crees el sexto.
-2. **Pregunta lo necesario.** Si el perfil ya responde, no preguntes: úsalo y di en la respuesta qué tomaste de él. Sin perfil, casi siempre basta una pregunta: qué ofrece o vende, y si quiere limitar a un departamento o un rango de valor. Sin respuesta sobre lo opcional: todo el país, cualquier valor, todas las modalidades. Lo que el usuario pida para este radar manda sobre el perfil.
+2. **Pregunta lo necesario.** Si el perfil ya responde, no preguntes: úsalo y di en la respuesta qué tomaste de él. Lo que el usuario pida para este radar manda sobre el perfil.
+   - **Sin perfil**, haz una sola pregunta, en un mensaje corto: qué vende o presta (lo único indispensable), y, como opcional, dónde quiere trabajar (uno o varios departamentos, o todo el país) y si tiene en mente un rango de valor o un tipo de proceso. Ofrece el NIT como atajo. Por ejemplo: «¿Qué vende o presta tu empresa? Si ya sabes dónde quieres trabajar (algún departamento o todo el país), o tienes en mente un rango de valor o un tipo de proceso, dímelo también; si no, lo dejamos abierto. Si prefieres, dame el NIT y lo saco de tus contratos en SECOP».
+   - Sin respuesta sobre lo opcional: todo el país, cualquier valor, todas las modalidades. No insistas.
+   - **Si da el NIT**, entiende su oferta con sus contratos como dice la skill `perfil` (paso 2): `resolver_proveedor` y `perfil_proveedor`. Lo que dijo de su empresa se guarda en el perfil cuando se guarde el radar (paso 4), no antes.
    - **Del perfil al radar.** `ofrece` da las frases de `incluir`; `noOfrece`, candidatas para `excluir`; `vmin` y `vmax`, el rango; `modalidades`, la modalidad (si es una) o las que puedes quitar. Con una sola región, úsala como `departamento`. Con varias, si el usuario no dijo cuál, propón en una frase uno por departamento (si caben en el límite de 5) o uno nacional. `experiencia`, `certificaciones` y `capacidadMax` no filtran: sirven para ordenar.
    - **Frases.** Convierte lo que ofrece en 3 a 10 frases cortas para `incluir`, con sinónimos y variantes (por ejemplo: software, aplicativo, plataforma tecnológica). Se buscan en el objeto del proceso, sin tildes ni mayúsculas. Evita frases que aparecen en nombres de entidades o en texto de relleno (como «transformación digital») y siglas cortas que caben dentro de otras palabras («rpa» está en «carpas»).
    - **Departamento y modalidad.** Llama a `referencia_de_datos` con `tema="departamento"` o `tema="modalidad"` y usa el valor exacto de la lista. No uses los valores de relleno como «No Definido». Un radar admite un solo departamento; si pide varios, crea varios radares.
