@@ -1,6 +1,6 @@
 ---
 name: radar
-description: Busca licitaciones abiertas de SECOP (contratación pública de Colombia) para lo que el usuario ofrece, y las guarda como radares en su página «Radar de Licitaciones» para avisarle de las nuevas. Úsala siempre que el usuario quiera encontrar licitaciones, procesos u oportunidades para vender al Estado, aunque no diga «radar»: «busca licitaciones de…», «qué licitaciones hay para mí», «hay procesos abiertos de…», «avísame cuando salgan licitaciones de…», «quiero venderle al Estado». También para crear, cambiar, borrar, listar o actualizar sus radares, y para «qué hay nuevo».
+description: Busca licitaciones abiertas de SECOP (contratación pública de Colombia) para lo que el usuario ofrece, y las guarda como búsquedas (radares) en su página «Radar de Licitaciones» para mostrarle las nuevas cuando pregunte. Úsala siempre que el usuario quiera encontrar licitaciones, procesos u oportunidades para vender al Estado, aunque no diga «radar»: «busca licitaciones de…», «qué licitaciones hay para mí», «hay procesos abiertos de…», «avísame cuando salgan licitaciones de…», «quiero venderle al Estado». También para crear, cambiar, borrar, listar o actualizar sus radares, y para «qué hay nuevo» o «qué licitaciones nuevas hay».
 ---
 
 # Radares de licitaciones
@@ -29,7 +29,8 @@ Una búsqueda es un radar sin guardar: misma calidad, sin tocar la página.
 
 1. Haz los pasos 2 y 3 de «Crear un radar»: pregunta solo lo que falte, busca y afina por tu cuenta, sin narrar las pruebas.
 2. Responde como en el paso 5 de «Crear un radar»: la lista ordenada por lo que le sirve, sin el ruido.
-3. Cierra con una sola línea: «¿Quieres que te avise cuando salgan nuevas? Lo guardo en tu página». Si dice que sí, sigue «Crear un radar» desde el paso 4 con esta misma búsqueda (y la página se instala si no existe). Si no, no guardes nada.
+3. Cierra con una sola línea, en palabras que entienda alguien que no conoce el plugin (no digas «radar» ni «página» todavía): «¿Quieres que guarde esta búsqueda? Así, la próxima vez que me preguntes qué hay nuevo, te muestro solo las licitaciones que hayan salido desde hoy». Si dice que sí, sigue «Crear un radar» desde el paso 4 con esta misma búsqueda (y la página se instala si no existe). Si no, no guardes nada.
+   No prometas avisos: nada le llega solo al usuario. Lo nuevo aparece cuando él pregunta.
 
 No instales la página ni escribas en ella por una búsqueda: solo cuando el usuario quiere que le avisen.
 
@@ -56,11 +57,11 @@ Los pasos de abajo son la guía; este objetivo manda cuando no alcancen.
    - `set` de `radarResults/<id>` según el esquema.
    Todo lo que trae la primera búsqueda sale como **nuevo**: el usuario aún no lo ha visto.
 5. **Responde** corto:
-   - Que el radar quedó guardado, con su nombre y sus criterios en una línea, y el enlace a la página.
+   - Que la búsqueda quedó guardada, con su nombre y sus criterios en una línea, y el enlace a la página. Si la página se acaba de crear, preséntala en una frase: «Puedes ver tus búsquedas guardadas y sus resultados en tu página *Radar de Licitaciones*: [enlace]. Es privada».
    - Los procesos **ordenados por lo que más le sirven**: primero los que encajan con su oferta, y entre ellos los que piden actuar antes (manifestación de interés, cierre cercano). Hasta 10, con los campos de «Cómo mostrar procesos» y una frase de por qué está en la lista. No listes el ruido: si sobra algo, di cuántos más hay en la página.
    - Si nada encaja hoy, dilo en una frase. El radar avisará cuando aparezca algo.
    - Advertencias de los datos solo si cambian lo que el usuario haría, en una línea.
-   - Que puede pedir cambios («quita…», «agrega…», «solo Antioquia») y que para refrescar basta «actualiza mi radar».
+   - Que puede pedir cambios («quita…», «agrega…», «solo Antioquia») y que para ver lo nuevo basta preguntar «qué licitaciones nuevas hay» (o «actualiza mi radar»).
 
 ## Cambiar un radar
 
