@@ -68,6 +68,7 @@ Los pasos de abajo son la guía; este objetivo manda cuando no alcancen.
    - Si nada encaja hoy, dilo en una frase. El radar avisará cuando aparezca algo.
    - Advertencias de los datos solo si cambian lo que el usuario haría, en una línea.
    - Que puede pedir cambios («quita…», «agrega…», «solo Antioquia») y que para ver lo nuevo basta preguntar «qué licitaciones nuevas hay» (o «actualiza mi radar»).
+   - **El NIT, una sola vez.** Si este es su primer radar (no había ninguno antes) y el perfil no tiene `nit`, ofrécelo en una línea al final: «Si me das el NIT de tu empresa, completo tu perfil con tus contratos en SECOP y afino tus búsquedas». No lo ofrezcas en ningún otro radar ni actualización. Si lo da, sigue la skill `perfil`.
 
 ## Cambiar un radar
 
