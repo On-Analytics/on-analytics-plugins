@@ -14,46 +14,43 @@ Lee `references/esquema.md` antes de escribir. Tiene los campos exactos y qué e
 1. **Herramientas.** Necesitas la base de datos de artefactos (`ArtifactData`) y las herramientas de SECOP `procesos_abiertos` y `referencia_de_datos`, que vienen del conector SECOP-Analista del plugin.
    - Si faltan las de SECOP, dile al usuario que conecte el conector del plugin: en claude.ai, Customize → Plugins → radar-licitaciones → Connectors; en Claude Code, `/mcp`.
    - Si falta la de artefactos, dilo y detente.
-2. **La página.** Lista los artefactos del usuario y busca el título exacto «Radar de Licitaciones». Si no hay ninguna, ofrece instalarla con la skill `instalar` y continúa después. Si hay varias, pregunta cuál.
+2. **La página.** Lista los artefactos del usuario y busca el título exacto «Radar de Licitaciones». Si no hay ninguna, instálala ya con la skill `instalar`, sin preguntar, y sigue: es parte de crear el radar, no un paso aparte. Si deja de existir a mitad de camino (una escritura falla con «not found»), reinstálala igual y vuelve a escribir. Si hay varias, pregunta cuál.
 3. **Lee** la colección `radars`, y `radarResults` si vas a reportar resultados.
 
 ## Crear un radar
 
-**El objetivo** es un radar que le avise al usuario de lo que de verdad podría ofertar, sin llenarlo de ruido. Actúa como un analista de licitaciones que lo está ayudando, no como un formulario:
+**El objetivo** es un radar que le avise al usuario de lo que de verdad podría ofertar, sin ruido. Tú haces el trabajo de analista; el usuario ve el resultado, no el proceso:
 
 - Entiende qué ofrece el usuario, no solo la palabra que dijo. Las mejores frases salen de eso.
-- Al probar, lee los resultados como los leería el usuario: ¿son cosas que ofertaría? Señala los que parecen ruido y por qué, y lo que podría estar faltando.
-- Explica qué implican las advertencias para este radar, no solo cuáles son.
-- Propón ajustes concretos con su razón («sumaría *minería de datos* porque…») y deja que el usuario decida.
+- Busca, prueba y afina por tu cuenta, con las búsquedas que hagan falta, hasta tener lo mejor que permiten los datos. **No narres ese trabajo:** ni las pruebas, ni el ruido que quitaste, ni las frases que descartaste, ni los conteos intermedios.
+- Pregunta solo lo que no puedes deducir y que cambia el resultado. Una o dos preguntas a la vez.
 
 Los pasos de abajo son la guía; este objetivo manda cuando no alcancen.
 
 1. Si ya hay 5 radares, dilo y ofrece cambiar o borrar uno. No crees el sexto.
-2. **Conversa** en lenguaje natural, con una o dos preguntas a la vez:
-   - **Qué busca o qué vende.** Conviértelo en 3 a 10 frases cortas para `incluir`, con sinónimos y variantes (por ejemplo: software, aplicativo, plataforma tecnológica, licencias). Se buscan en el objeto del proceso, sin tildes ni mayúsculas.
-   - **Qué excluir** (opcional).
-   - **Departamento y modalidad** (opcional). Llama a `referencia_de_datos` con `tema="departamento"` o `tema="modalidad"` y usa el valor exacto de la lista. No uses los valores de relleno como «No Definido». Un radar admite un solo departamento. Si pide varios, ofrece varios radares.
-   - **Modalidad: elegir una o quitar algunas.** Pregunta si quiere una modalidad en particular o prefiere quitar alguna (por ejemplo Mínima cuantía, subasta inversa o régimen especial). Una va en `modalidad`; las que quita, en `excluirModalidades`. No uses las dos a la vez. Sugiere quitar modalidades cuando el radar trae mucho ruido, y di cuántos procesos salen con y sin la exclusión; con pocos resultados, no lo sugieras.
-   - **Rango de valor en pesos** (opcional). «50 millones» es `50000000`.
-   - **Nombre corto.** Sugiere uno.
-3. **Prueba antes de guardar.** Llama a `procesos_abiertos` con los argumentos del esquema.
-   - Di cuántos hay (`total_disponible`) y muestra hasta 10 ejemplos: entidad, objeto, fase, cierre, valor y enlace (ver «Cómo mostrar procesos»).
-   - Reporta las advertencias que importen y qué significan para este radar, como procesos sin fecha de cierre que quedan fuera o retraso de la fuente.
-   - Revisa si los resultados encajan con lo que ofrece el usuario. Señala los que parecen ruido y el motivo.
-   - Si son más de 150, sugiere afinar: excluir frases, un departamento o un rango. Si son cero o muy pocos, sugiere ampliar: más sinónimos o menos filtros. Entre esos extremos, decide por la calidad de los resultados, no por el número.
-   - Repite hasta que el usuario esté conforme.
-4. **Confirma.** Muestra el resumen del radar y pide un sí explícito.
-5. **Guarda** en un solo `batch`, con la búsqueda de la prueba que el usuario aprobó (si cambió algo después, vuelve a correrla):
-   - `set` de `radars/<id>` con todos los campos del esquema, `lastRun` = ahora y `seen` = todos los ids encontrados.
+2. **Pregunta lo necesario.** Casi siempre basta una pregunta: qué ofrece o vende, y si quiere limitar a un departamento o un rango de valor. Sin respuesta sobre lo opcional: todo el país, cualquier valor, todas las modalidades.
+   - **Frases.** Convierte lo que ofrece en 3 a 10 frases cortas para `incluir`, con sinónimos y variantes (por ejemplo: software, aplicativo, plataforma tecnológica). Se buscan en el objeto del proceso, sin tildes ni mayúsculas. Evita frases que aparecen en nombres de entidades o en texto de relleno (como «transformación digital») y siglas cortas que caben dentro de otras palabras («rpa» está en «carpas»).
+   - **Departamento y modalidad.** Llama a `referencia_de_datos` con `tema="departamento"` o `tema="modalidad"` y usa el valor exacto de la lista. No uses los valores de relleno como «No Definido». Un radar admite un solo departamento; si pide varios, crea varios radares.
+   - **Modalidad: elegir una o quitar algunas.** Una va en `modalidad`; las que se quitan, en `excluirModalidades`. No uses las dos a la vez. Quita modalidades por tu cuenta solo si traen mucho ruido y no son donde el usuario suele ofertar.
+   - **Rango de valor en pesos.** «50 millones» es `50000000`.
+   - **Nombre.** Ponle uno corto tú; el usuario lo puede cambiar.
+3. **Busca y afina.** Llama a `procesos_abiertos` con los argumentos del esquema. Lee los resultados como los leería el usuario y ajusta frases, exclusiones o filtros hasta que lo que queda encaje con su oferta. Con más de 150 resultados, afina; con cero o muy pocos, amplía con sinónimos. Entre esos extremos decide por la calidad, no por el número.
+4. **Guarda** sin pedir confirmación: el usuario pidió crear un radar. Un solo `batch`, con la búsqueda final:
+   - `set` de `radars/<id>` con todos los campos del esquema, `lastRun` = ahora y `seen` = `[]`.
    - `set` de `radarResults/<id>` según el esquema.
-   Esa búsqueda es el punto de partida: nada sale como nuevo.
-6. **Responde:** que quedó guardado, cuántos procesos tiene y el enlace a la página. Explica que desde ahora los procesos nuevos saldrán marcados, y que para refrescar basta decir «actualiza mi radar».
+   Todo lo que trae la primera búsqueda sale como **nuevo**: el usuario aún no lo ha visto.
+5. **Responde** corto:
+   - Que el radar quedó guardado, con su nombre y sus criterios en una línea, y el enlace a la página.
+   - Los procesos **ordenados por lo que más le sirven**: primero los que encajan con su oferta, y entre ellos los que piden actuar antes (manifestación de interés, cierre cercano). Hasta 10, con los campos de «Cómo mostrar procesos» y una frase de por qué está en la lista. No listes el ruido: si sobra algo, di cuántos más hay en la página.
+   - Si nada encaja hoy, dilo en una frase. El radar avisará cuando aparezca algo.
+   - Advertencias de los datos solo si cambian lo que el usuario haría, en una línea.
+   - Que puede pedir cambios («quita…», «agrega…», «solo Antioquia») y que para refrescar basta «actualiza mi radar».
 
 ## Cambiar un radar
 
 1. Identifica cuál por el nombre. Si hay duda, lista y pregunta.
-2. Conversa el cambio igual que al crear: valores reales y prueba con `procesos_abiertos`.
-3. Confirma. Guarda en un `batch` (con `if_version`): `update` del radar con los campos cambiados, `updatedAt` y `lastRun` = ahora, y `set` de `radarResults/<id>` con la búsqueda nueva. **Conserva `seen`** y agrégale los ids de los resultados anteriores, como en «Actualizar»: lo ya mostrado queda visto, y lo que entre por los criterios nuevos saldrá como nuevo.
+2. Haz el cambio igual que al crear: valores reales, busca y afina con `procesos_abiertos` sin narrar las pruebas.
+3. Guarda en un `batch` (con `if_version`): `update` del radar con los campos cambiados, `updatedAt` y `lastRun` = ahora, y `set` de `radarResults/<id>` con la búsqueda nueva. **Conserva `seen`** y agrégale los ids de los resultados anteriores, como en «Actualizar»: lo ya mostrado queda visto, y lo que entre por los criterios nuevos saldrá como nuevo.
 
 ## Borrar un radar
 
@@ -66,18 +63,16 @@ Por defecto, todos los radares. Si el usuario nombra uno, solo ese. Para cada ra
 1. Lee los resultados anteriores (`radarResults/<id>`) antes de reemplazarlos.
 2. Llama a `procesos_abiertos` con sus argumentos.
 3. Arma `radarResults/<id>` según el esquema y escríbelo con `set` (con `if_version` si ya existía).
-4. `update` del radar: `lastRun` = ahora, y `seen`:
-   - si `lastRun` era `null`: todos los ids encontrados (punto de partida);
-   - si no: `seen` más los ids de los resultados anteriores, conservando los últimos 500. Lo que ya se mostró en una actualización pasa a visto en la siguiente.
+4. `update` del radar: `lastRun` = ahora, y `seen` = `seen` más los ids de los resultados anteriores, conservando los últimos 500. Lo que se mostró en una actualización pasa a visto en la siguiente.
 
 Agrupa las escrituras en un `batch`. Si la búsqueda de un radar falla, no toques ese radar, sigue con los demás y dilo al final.
 
 Responde corto, por radar:
 
-- Total y cuántos nuevos (ids que no están en `seen`), y los nuevos que cierran primero, hasta 10, con entidad, objeto, fase, cierre, valor y enlace (ver «Cómo mostrar procesos»).
+- Total y cuántos nuevos (ids que no están en `seen`), y los nuevos ordenados por lo que más le sirven, como al crear: hasta 10, con los campos de «Cómo mostrar procesos», sin listar el ruido.
 - **Volvieron a abrirse:** los que estaban en `seen` antes de esta actualización pero no en los resultados anteriores (la entidad amplió el plazo o lo reabrió). Dilos aparte, con su nuevo cierre.
 - **Tope:** si `total_disponible` es mayor que los devueltos, di cuántos quedaron fuera: los que cierran más tarde no se ven, y uno nuevo podría quedar ahí. Sugiere afinar.
-- **Ajustes:** lee los nuevos como los leería el usuario. Si ves ruido, o algo que falta, propón el ajuste que lo resolvería y por qué. Si lo acepta, sigue «Cambiar un radar».
+- **Ajustes:** lee los nuevos como los leería el usuario. Si el ruido se repite, o falta algo, propón en una frase el ajuste que lo resolvería. Si lo acepta, sigue «Cambiar un radar».
 
 Termina con la fecha de los datos y el enlace a la página.
 
@@ -100,7 +95,7 @@ Por radar: nombre, criterios en una línea, última actualización, total y nuev
   - *Presentación de ofertas*: ya solo queda ofertar antes del cierre.
   - *Otra etapa*: el servidor no la pudo ubicar en las anteriores. No adivines qué permite; sugiere revisar el cronograma en SECOP.
   - Son los cuatro valores posibles. Si llega uno distinto, nómbralo tal cual y trátalo como *Otra etapa*.
-- Muestra el objeto con las palabras de SECOP, sin reescribirlo; si es largo, córtalo. Tu lectura (si encaja, si parece ruido) va aparte, marcada como tuya.
+- Muestra el objeto con las palabras de SECOP, sin reescribirlo; si es largo, córtalo. Tu frase de por qué le sirve va aparte, marcada como tuya.
 
 ## Reglas
 

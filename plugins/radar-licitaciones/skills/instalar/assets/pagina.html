@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.13">
+<meta name="radar-licitaciones-version" content="0.1.14">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos. The page only reads its db; Claude writes it from the chat. */
@@ -134,6 +134,9 @@ dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 
 .notice{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
 @media (prefers-reduced-motion:no-preference){.btn{transition:background-color .15s,filter .15s}}
+/* Last on purpose: author display rules (.panel{display:flex}) beat the hidden attribute, and without this
+   both tabs show at once. Being last also keeps it winning where !important is ignored. */
+[hidden]{display:none !important}
 </style>
 
 <div class="wrap" id="app">

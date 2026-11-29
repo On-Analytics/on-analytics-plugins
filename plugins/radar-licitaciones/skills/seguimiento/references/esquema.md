@@ -72,7 +72,7 @@ Campos vacíos van como `null`. En `fase`, un valor de relleno como `No Definido
 
 Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/<id>.seen`.
 
-- La **primera** búsqueda de un radar (`lastRun` era `null`) es el punto de partida: después de escribir los resultados, pon en `seen` todos los ids encontrados. Así nada sale como nuevo el primer día.
+- Al **crear** un radar, `seen` = `[]`: todo lo que trae la primera búsqueda sale como nuevo, porque el usuario aún no lo ha visto. Mostrarlo en el chat no lo marca como visto.
 - En cada búsqueda siguiente, agrega a `seen` los ids de los `items` anteriores: un proceso es nuevo durante una sola actualización y pasa a visto en la siguiente.
 - El usuario también puede pedirle a Claude que los marque como vistos antes. La página no tiene botón para eso.
 - Al **editar** los filtros de un radar, **conserva** `seen`, agrégale los ids de los `items` anteriores y corre la búsqueda. Lo que entre por los criterios nuevos sale como nuevo.

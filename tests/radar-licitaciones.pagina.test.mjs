@@ -117,3 +117,15 @@ test("Mis procesos: grupos por radar, a mano y borrados; datos del radar sin est
     assert.doesNotMatch(text(d.querySelector("#app")), /Marcar como visto/);
   } finally { close(); }
 });
+
+test("Pestañas: solo se ve la pestaña elegida (el atributo hidden oculta de verdad)", async () => {
+  for (const [tab, visible, oculto] of [["radar", "#panel-radar", "#panel-watch"], ["watch", "#panel-watch", "#panel-radar"]]) {
+    const { d, errors, close } = await render({ tab });
+    try {
+      assert.deepEqual(errors, []);
+      const css = (sel) => d.defaultView.getComputedStyle(d.querySelector(sel)).display;
+      assert.notEqual(css(visible), "none", `en la pestaña ${tab}, ${visible} debe verse`);
+      assert.equal(css(oculto), "none", `en la pestaña ${tab}, ${oculto} no debe verse`);
+    } finally { close(); }
+  }
+});
