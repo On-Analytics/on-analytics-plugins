@@ -1,0 +1,119 @@
+// Carga pagina.html en jsdom con una base de datos falsa, con la misma forma que la real,
+// y revisa que cada vista se pinte sin errores. Una revisión de sintaxis no basta: un error
+// en tiempo de ejecución puede esconder un grupo entero sin avisar.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { JSDOM, VirtualConsole } from "jsdom";
+
+const html = readFileSync(new URL("../plugins/radar-licitaciones/skills/instalar/assets/pagina.html", import.meta.url), "utf8");
+const FUTURE = "2099-12-10", PAST = "2000-01-01";
+
+function fixture() {
+  const docs = {
+    "config/watchlist": { lastSeen: "2026-01-01T00:00:00Z", processes: [
+      { id: "CO1.REQ.CON.ESTADO", addedAt: "2026-01-02T00:00:00Z", radar: "rA" },
+      { id: "CO1.REQ.SOLO.RADAR", addedAt: "2026-01-02T00:00:00Z", radar: "rB" },
+      { id: "CO1.REQ.A.MANO", addedAt: "2026-01-02T00:00:00Z", radar: null },
+      { id: "CO1.REQ.VIEJO", addedAt: "2026-01-02T00:00:00Z" },
+      { id: "CO1.REQ.BORRADO", addedAt: "2026-01-02T00:00:00Z", radar: "rBorrado" },
+    ] },
+    "meta/status": { asOf: "2026-01-01T08:00:00", lastRun: "2026-01-03T00:00:00Z" },
+    "processes/CO1.REQ.CON.ESTADO": { id: "CO1.REQ.CON.ESTADO", entidad: "ENTIDAD A", objeto: "OBJETO A", estado: "Publicado",
+      fase: "Presentación de observaciones", valor: 1000, fecha_cierre: FUTURE + "T11:00:00", modalidad: "Licitación pública",
+      url: "https://community.secop.gov.co/a", asOf: "2026-01-01T08:00:00",
+      events: [{ at: "2026-01-02T12:00:00Z", campo: "estado", de: "Borrador", a: "Publicado", texto: "Estado: Borrador → Publicado" }] },
+  };
+  const item = (id, extra) => Object.assign({ id, entidad: "ENT " + id, objeto: "OBJ " + id, cierre: FUTURE, valor: 5,
+    modalidad: "Licitación pública", url: "https://community.secop.gov.co/" + id, estado: "Publicado", fase: "Presentación de ofertas" }, extra);
+  const cols = {
+    radars: [
+      { id: "rA", data: { name: "Radar A", createdAt: "2026-01-01T00:00:00Z", incluir: ["a"], excluirModalidades: ["Mínima cuantía"],
+        seen: ["CO1.REQ.CON.ESTADO", "CO1.REQ.VISTO"] } },
+      { id: "rB", data: { name: "Radar B", createdAt: "2026-01-02T00:00:00Z", incluir: ["b"], seen: [] } },
+    ],
+    radarResults: [
+      { id: "rA", data: { total: 4, datosAl: "2026-01-01T08:00:00", items: [
+        item("CO1.REQ.CON.ESTADO", { fase: "Presentación de observaciones" }),
+        item("CO1.REQ.VISTO"),
+        item("CO1.REQ.NUEVO", { fase: "Manifestación de interés o precalificación" }),
+        item("CO1.REQ.CERRADO", { cierre: PAST }),
+      ] } },
+      { id: "rB", data: { total: 1, datosAl: "2026-01-01T08:00:00", items: [item("CO1.REQ.SOLO.RADAR", { entidad: "ENTIDAD SOLO RADAR" })] } },
+    ],
+  };
+  return { docs, cols };
+}
+
+function render({ tab, open = {} }) {
+  const { docs, cols } = fixture();
+  const errors = [];
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", (e) => errors.push(e.message));
+  const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://example.test/", virtualConsole: vc,
+    beforeParse(w) {
+      const later = (f) => w.setTimeout(f, 1);
+      const snap = (d) => ({ exists: !!d, data: () => d });
+      const db = {
+        doc: (p) => ({ onSnapshot: (cb) => { later(() => cb(snap(docs[p]))); return () => {}; }, set: async () => {}, update: async () => {} }),
+        collection: (c) => ({ onSnapshot: (cb) => { later(() => cb({ docs: (cols[c] || []).map((x) => ({ id: x.id, data: () => x.data })) })); return () => {}; } }),
+      };
+      w.claude = { use: async (n) => (n === "db" ? db : null) };
+      w.localStorage.setItem("tab", tab);
+      w.localStorage.setItem("radarOpen", JSON.stringify(open));
+      w.localStorage.setItem("watchOpen", JSON.stringify(open));
+      w.addEventListener("error", (e) => errors.push(e.message));
+    } });
+  return new Promise((resolve) => setTimeout(() => resolve({ d: dom.window.document, errors, close: () => dom.window.close() }), 200));
+}
+const text = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
+
+test("Radar: nuevos arriba, vistos plegados, cerrados ocultos, etiquetas de fase y modalidad", async () => {
+  const { d, errors, close } = await render({ tab: "radar", open: { rA: true, rB: true } });
+  try {
+    assert.deepEqual(errors, []);
+    const cards = [...d.querySelectorAll("#radars article.card")];
+    assert.equal(cards.length, 2);
+    const a = cards[0];
+    assert.match(text(a.querySelector(".rname")), /Radar A/);
+    assert.match(text(a.querySelector(".badge-new")), /1 nuevo/);
+    assert.match(text(a.querySelector(".res")), /CO1\.REQ\.NUEVO/, "el nuevo va en la lista principal");
+    const vistos = a.querySelector("details.older");
+    assert.match(text(vistos.querySelector("summary")), /Ya vistos \(2\)/);
+    assert.doesNotMatch(text(a), /CO1\.REQ\.CERRADO/, "un proceso cerrado no se muestra");
+    assert.match(text(a), /1 cerró desde la última actualización/);
+    assert.ok(a.querySelector(".fase.manif"), "la fase de manifestación de interés va resaltada");
+    assert.match(text(a.querySelector(".rfilters")), /sin Mínima cuantía/);
+    assert.equal(d.querySelector("#radars .btn[onclick]"), null);
+    assert.doesNotMatch(text(d.querySelector("#app")), /Marcar como vistos/, "no hay botón de marcar como vistos");
+  } finally { close(); }
+});
+
+test("Radar: un radar con procesos nuevos se abre solo", async () => {
+  const { d, errors, close } = await render({ tab: "radar" });
+  try {
+    assert.deepEqual(errors, []);
+    const b = [...d.querySelectorAll("#radars article.card")][1];
+    assert.equal(b.querySelector(".rtoggle").getAttribute("aria-expanded"), "true", "el radar con novedades abre solo");
+    const a = d.querySelector("#radars article.card");
+    assert.equal(a.querySelector(".rtoggle").getAttribute("aria-expanded"), "true", "Radar A tiene un nuevo: abre solo");
+  } finally { close(); }
+});
+
+test("Mis procesos: grupos por radar, a mano y borrados; datos del radar sin estado propio", async () => {
+  const { d, errors, close } = await render({ tab: "watch", open: { rA: true, rB: true, _manual: true, _deleted: true } });
+  try {
+    assert.deepEqual(errors, []);
+    assert.equal(text(d.querySelector("#watch-count")), "5 de 30");
+    const groups = [...d.querySelectorAll("#watch .wgroup")];
+    assert.deepEqual(groups.map((g) => text(g.querySelector(".rname"))),
+      ["Radar A (1)", "Radar B (1)", "Agregados a mano (2)", "De radares borrados (1)"]);
+    const soloRadar = text(groups[1].querySelector("article.card"));
+    assert.match(soloRadar, /ENTIDAD SOLO RADAR/, "sin estado propio, muestra los datos del radar");
+    assert.match(soloRadar, /Datos del radar/);
+    assert.match(text(groups[0]), /1 cambio nuevo/);
+    assert.ok(groups[0].querySelector(".fase.obs"));
+    assert.doesNotMatch(text(d.querySelector("#app")), /No se pudo mostrar/, "ninguna tarjeta falló");
+    assert.doesNotMatch(text(d.querySelector("#app")), /Marcar como visto/);
+  } finally { close(); }
+});
