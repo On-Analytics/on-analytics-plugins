@@ -86,6 +86,8 @@ Por defecto, todos los radares. Si el usuario nombra uno, solo ese. Para cada ra
 
 1. Lee los resultados anteriores (`radarResults/<id>`) antes de reemplazarlos.
 2. Llama a `procesos_abiertos` con sus argumentos (incluido `incluir_descripcion: true`).
+   - **Si pasa el tope** (`total_disponible` mayor que los devueltos), los recién publicados suelen quedar fuera, porque cierran más tarde. Haz una segunda llamada, una sola, con los mismos argumentos más `desde` = la fecha (`AAAA-MM-DD`) de `datosAl` de los resultados anteriores: trae lo publicado desde la última actualización. Si no hay resultados anteriores, no la hagas.
+   - Une las dos listas sin repetir ids y ordénalas por `cierre` (los que no tienen, al final). Así un radar guarda como máximo 100 procesos: no hagas más llamadas.
 3. Arma `radarResults/<id>` según el esquema y escríbelo con `set` (con `if_version` si ya existía).
 4. `update` del radar: `lastRun` = ahora, y `seen` = `seen` más los ids de los resultados anteriores, conservando los últimos 500. Lo que se mostró en una actualización pasa a visto en la siguiente.
 
@@ -94,8 +96,8 @@ Agrupa las escrituras en un `batch`. Si la búsqueda de un radar falla, no toque
 Responde corto, por radar:
 
 - Total y cuántos nuevos (ids que no están en `seen`), y los nuevos ordenados por lo que más le sirven, como al crear: hasta 10, con los campos de «Cómo mostrar procesos», sin listar el ruido.
-- **Volvieron a abrirse:** los que estaban en `seen` antes de esta actualización pero no en los resultados anteriores (la entidad amplió el plazo o lo reabrió). Dilos aparte, con su nuevo cierre.
-- **Tope:** si `total_disponible` es mayor que los devueltos, di cuántos quedaron fuera: los que cierran más tarde no se ven, y uno nuevo podría quedar ahí. Sugiere afinar.
+- **Volvieron a abrirse:** los que estaban en `seen` antes de esta actualización pero no en los resultados anteriores (la entidad amplió el plazo o lo reabrió). Dilos aparte, con su nuevo cierre. Si la búsqueda pasa el tope, no lo reportes: uno que vuelve a entrar entre los primeros 50 se confunde con uno reabierto.
+- **Tope:** si `total_disponible` es mayor que los devueltos, di en una línea cuántos quedaron fuera (los que cierran más tarde) y que los publicados desde la última actualización sí se revisaron. Si la segunda llamada también pasó su tope (más de 50 nuevos desde la última vez), di que pueden faltar nuevos y sugiere afinar.
 - **Ajustes:** lee los nuevos como los leería el usuario. Si el ruido se repite, o falta algo, propón en una frase el ajuste que lo resolvería. Si lo acepta, sigue «Cambiar un radar».
 
 Termina con la fecha de los datos y el enlace a la página.
