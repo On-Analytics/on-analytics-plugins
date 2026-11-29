@@ -14,7 +14,8 @@ Lee `references/esquema.md` antes de escribir. Tiene los campos exactos.
 1. **Herramientas.** Necesitas la base de datos de artefactos (`ArtifactData`) y las herramientas de SECOP `estado_de_los_datos` y `detalle_proceso`, del conector SECOP-Analista del plugin.
    - Si faltan las de SECOP, dile al usuario que conecte el conector del plugin: en claude.ai, Customize → Plugins → radar-licitaciones → Connectors; en Claude Code, `/mcp`.
    - Si falta la de artefactos, dilo y detente.
-2. **La página.** Lista los artefactos del usuario y busca el título exacto «Radar de Licitaciones». Si no hay ninguna, ofrece instalarla con la skill `instalar`. Si hay varias, pregunta cuál.
+2. **La página.** Lista los artefactos del usuario y busca el título exacto «Radar de Licitaciones». Si no hay ninguna, instálala con la skill `instalar`, sin preguntar, y sigue. Si existe pero su etiqueta `radar-licitaciones-version` es distinta de la de `pagina.html` del plugin, actualízala con `instalar` (sus datos se conservan), sin preguntar. Si hay varias, pregunta cuál.
+3. **Solo lo que el usuario eligió.** «Mis procesos» tiene únicamente los procesos que el usuario pidió seguir. No agregues procesos por tu cuenta, ni siquiera los de un radar.
 
 ## Agregar o quitar procesos
 
