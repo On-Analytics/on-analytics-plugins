@@ -1,0 +1,42 @@
+# Revisa cada PR antes de fusionarlo. Lo que llega a main se sincroniza solo a los usuarios
+# que agregaron este marketplace, así que nada entra a main sin pasar por aquí.
+name: Validar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias de prueba
+        run: npm ci
+
+      - name: Instalar Claude Code (para validar plugins)
+        run: npm install -g @anthropic-ai/claude-code@2.1.332
+
+      - name: Validar el marketplace
+        run: claude plugin validate .
+
+      - name: Validar cada plugin
+        run: |
+          for p in plugins/*/; do
+            echo "::group::$p"
+            claude plugin validate "$p"
+            echo "::endgroup::"
+          done
+
+      - name: Pruebas (versión, esquema y página en jsdom)
+        run: npm test
