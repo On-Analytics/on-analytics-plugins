@@ -27,6 +27,7 @@ Contratación pública de Colombia (SECOP). Una página privada, «Radar de Lici
 
 - **Radar:** búsquedas guardadas de procesos abiertos (hasta 5). Claude las crea conversando, las actualiza y dice qué procesos son nuevos.
 - **Mis procesos:** procesos concretos que el usuario sigue. Claude los actualiza y dice qué cambió.
+- **Perfil de la empresa:** qué ofrece, dónde trabaja, tamaño de contratos, experiencia y certificaciones. Claude lo arma con lo que dice el usuario o con sus contratos en SECOP (por NIT) y lo usa para crear radares y ordenar resultados.
 
 La página no consulta SECOP: solo muestra lo que Claude guarda en su base de datos.
 
@@ -37,6 +38,7 @@ Contiene:
 | `skills/instalar` | Publica o actualiza la página (`assets/pagina.html`) en la cuenta del usuario. |
 | `skills/radar` | Crea, cambia, borra, lista y actualiza radares; responde qué hay nuevo. |
 | `skills/seguimiento` | Agrega o quita procesos y los actualiza. |
+| `skills/perfil` | Crea, muestra o cambia el perfil de la empresa (`perfil/empresa`). |
 | `.mcp.json` | Conector SECOP-Analista (`https://secop-analista.onanalytics.co/mcp`). |
 
 ## Desarrollo

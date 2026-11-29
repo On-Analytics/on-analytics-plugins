@@ -8,7 +8,7 @@
     {
       "name": "radar-licitaciones",
       "source": "./plugins/radar-licitaciones",
-      "description": "Radar de licitaciones de SECOP: radares de procesos abiertos y seguimiento de procesos, en una página propia que Claude crea y actualiza desde el chat."
+      "description": "Radar de licitaciones de SECOP: perfil de la empresa, radares de procesos abiertos y seguimiento de procesos, en una página propia que Claude crea y actualiza desde el chat."
     }
   ]
 }

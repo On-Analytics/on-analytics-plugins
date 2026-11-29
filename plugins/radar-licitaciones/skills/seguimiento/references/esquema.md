@@ -1,6 +1,6 @@
 # Base de datos de la página «Radar de Licitaciones»
 
-> **Copia idéntica** en `skills/radar/references/esquema.md` y `skills/seguimiento/references/esquema.md`. Si cambias una, copia el archivo completo a la otra: cada skill debe poder leerlo sin depender de la otra.
+> **Copia idéntica** en `skills/radar/references/esquema.md`, `skills/seguimiento/references/esquema.md` y `skills/perfil/references/esquema.md`. Si cambias una, copia el archivo completo a las otras: cada skill debe poder leerlo sin depender de las demás.
 
 La página es un artefacto de claude.ai con base de datos (capacidad `db`). La página **no consulta SECOP**: solo muestra lo que hay aquí. Claude escribe con la herramienta de base de datos de artefactos (ArtifactData: `get`, `list`, `query`, `set`, `update`, `delete`, `batch`), pasando siempre la `url` de la página.
 
@@ -94,6 +94,33 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 | siempre | `incluir_descripcion: true` (trae `descripcion`, el objeto completo; sin esto, `objeto` llega cortado en 200 caracteres) |
 
 No pases argumentos vacíos o `null`.
+
+## Perfil de la empresa
+
+### `perfil/empresa` — lo que el usuario ofrece y puede ofertar (un solo documento)
+
+Lo escribe la skill `perfil`, y la skill `radar` cuando aprende algo de la oferta al crear o cambiar un radar. La página no lo muestra ni lo escribe. Es la base para crear radares y para ordenar sus resultados; no es un filtro por sí mismo.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `nombre` | texto o `null` | Razón social o nombre que usa el usuario. |
+| `nit` | texto o `null` | Solo dígitos, sin dígito de verificación. Se valida con `resolver_proveedor`. |
+| `ofrece` | lista de textos | Qué vende o presta, en frases cortas en palabras del usuario (máximo 15, cada una de máximo 200 caracteres). |
+| `noOfrece` | lista de textos | Lo que no hace aunque se parezca («obra civil», «venta de equipos sin instalación»). Puede ir vacía. Máximo 15. |
+| `regiones` | lista de textos | Departamentos donde puede trabajar, cada uno con el valor exacto de `referencia_de_datos(tema="departamento")`. Vacía = todo el país. |
+| `modalidades` | lista de textos | Modalidades en las que suele ofertar, con el valor exacto de `referencia_de_datos(tema="modalidad")`. Vacía = todas. |
+| `vmin` | número entero o `null` | Tamaño de contrato preferido: mínimo, en pesos. |
+| `vmax` | número entero o `null` | Tamaño de contrato preferido: máximo, en pesos. |
+| `capacidadMax` | número entero o `null` | Valor más alto que puede asumir (por su capacidad financiera o residual), en pesos. No filtra: sirve para avisar. |
+| `experiencia` | lista de textos | Experiencia que puede acreditar, en frases cortas («8 contratos de soporte TI con alcaldías, 2022–2025, hasta $900 millones»). Máximo 15. |
+| `certificaciones` | lista de textos | Certificaciones y habilitaciones que tiene («ISO 9001», «licencia de vigilancia»). Máximo 15. |
+| `secop` | objeto o `null` | Resumen de lo que trajo SECOP la última vez que se consultó el NIT: `{datosAl, contratos, valorTotal, desde, hasta}`. `null` si nunca se consultó. |
+| `createdAt` | texto ISO | Al crear. No cambia al editar. |
+| `updatedAt` | texto ISO | Al crear y al editar. |
+
+- Campos sin dato: `null` o lista vacía. No inventes valores para llenarlos.
+- Solo guarda lo que el usuario dijo o lo que muestran sus contratos en SECOP. Lo que se deduce de los contratos se le muestra al usuario al guardarlo, para que lo corrija.
+- Cambiar el perfil no cambia los radares. Si un radar deja de encajar con el perfil, Claude propone el ajuste y lo hace solo si el usuario acepta.
 
 ## Mis procesos
 

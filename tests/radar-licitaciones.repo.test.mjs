@@ -1,7 +1,7 @@
 // Reglas del repositorio para radar-licitaciones que no dependen de un navegador.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const base = new URL("../plugins/radar-licitaciones/", import.meta.url);
 const read = (p) => readFileSync(new URL(p, base), "utf8");
@@ -13,10 +13,25 @@ test("la versión de la página coincide con la de plugin.json", () => {
   assert.equal(m[1], plugin.version, "sube juntas la etiqueta de pagina.html y version en plugin.json");
 });
 
-test("las dos copias de esquema.md son idénticas", () => {
-  assert.equal(
-    read("skills/radar/references/esquema.md"),
-    read("skills/seguimiento/references/esquema.md"),
-    "si cambias una copia de esquema.md, copia el archivo completo a la otra",
+test("las copias de esquema.md son idénticas", () => {
+  const skills = readdirSync(new URL("skills/", base)).filter((s) =>
+    existsSync(new URL(`skills/${s}/references/esquema.md`, base)),
   );
+  assert.deepEqual(skills.sort(), ["perfil", "radar", "seguimiento"]);
+  const radar = read("skills/radar/references/esquema.md");
+  for (const s of skills) {
+    assert.equal(
+      read(`skills/${s}/references/esquema.md`),
+      radar,
+      `si cambias una copia de esquema.md, copia el archivo completo a las otras (difiere: ${s})`,
+    );
+  }
+});
+
+test("el esquema documenta el perfil de la empresa", () => {
+  const esquema = read("skills/radar/references/esquema.md");
+  assert.match(esquema, /### `perfil\/empresa`/);
+  for (const campo of ["ofrece", "noOfrece", "regiones", "vmin", "vmax", "capacidadMax", "experiencia", "certificaciones"]) {
+    assert.ok(esquema.includes("| `" + campo + "` |"), `falta el campo ${campo}`);
+  }
 });
