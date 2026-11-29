@@ -1,0 +1,24 @@
+# Claude Code: ajustes locales y personales
+.claude/settings.local.json
+
+# Secretos
+.env
+.env.*
+*.pem
+*.key
+
+# Dependencias y salidas de pruebas
+node_modules/
+coverage/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Temporales
+*.log
+tmp/

@@ -1,0 +1,14 @@
+{
+  "name": "on-analytics",
+  "owner": {
+    "name": "On Analytics"
+  },
+  "description": "Plugins de On Analytics para Claude.",
+  "plugins": [
+    {
+      "name": "radar-licitaciones",
+      "source": "./plugins/radar-licitaciones",
+      "description": "Radar de licitaciones de SECOP: radares de procesos abiertos y seguimiento de procesos, en una página propia que Claude crea y actualiza desde el chat."
+    }
+  ]
+}

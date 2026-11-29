@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "secop-analista": {
+      "type": "http",
+      "url": "https://secop-analista.onanalytics.co/mcp"
+    }
+  }
+}

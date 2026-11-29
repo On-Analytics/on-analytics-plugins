@@ -1,0 +1,643 @@
+<title>Radar de Licitaciones</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="radar-licitaciones-version" content="0.1.13">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos. The page only reads its db; Claude writes it from the chat. */
+:root{
+  --bg:#F2F5F4; --surface:#FFFFFF; --ink:#14201E; --muted:#55645F; --line:#D8E0DD;
+  --accent:#0B6B5D; --accent-ink:#FFFFFF; --accent-soft:#E1F1EE;
+  --new:#9A4A06; --new-bg:#FDEFD3;
+  --good:#1B6B3A; --good-bg:#DDF2E4; --crit:#A12B2B; --crit-bg:#FBE3E3; --info:#1D4F91; --info-bg:#E0EBFA; --neutral-bg:#E8ECEA;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1413; --surface:#141E1C; --ink:#E5EEEB; --muted:#94A49E; --line:#25332F;
+  --accent:#3CC4AC; --accent-ink:#06201B; --accent-soft:#13302B;
+  --new:#F5B544; --new-bg:#3A2A0A;
+  --good:#6FD394; --good-bg:#12301E; --crit:#F08A8A; --crit-bg:#3A1717; --info:#8DB6F2; --info-bg:#14284A; --neutral-bg:#222D2A;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1413; --surface:#141E1C; --ink:#E5EEEB; --muted:#94A49E; --line:#25332F;
+  --accent:#3CC4AC; --accent-ink:#06201B; --accent-soft:#13302B;
+  --new:#F5B544; --new-bg:#3A2A0A;
+  --good:#6FD394; --good-bg:#12301E; --crit:#F08A8A; --crit-bg:#3A1717; --info:#8DB6F2; --info-bg:#14284A; --neutral-bg:#222D2A;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1160px;margin:0 auto;padding-block:28px 56px;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-size:1.65rem;font-weight:600;letter-spacing:-.01em}
+h2{font-size:.78rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end}
+header p{margin:4px 0 0;color:var(--muted);max-width:58ch}
+.fresh{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:.85rem;color:var(--muted)}
+.fresh-line{display:flex;align-items:center;gap:8px}
+.fresh .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.fresh.ok .dot{background:var(--good)} .fresh.stale .dot{background:var(--new)}
+.fresh b{font-family:var(--font-mono);font-weight:500;color:var(--ink)}
+.hint{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+@media (max-width:900px){.fresh,.hint{align-items:flex-start;text-align:left}}
+
+.sayline{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.say{font-family:var(--font-mono);font-size:.82rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--ink);overflow-wrap:anywhere}
+
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;font-weight:500;color:var(--muted);margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.panel{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+
+.search{display:flex;flex-wrap:wrap;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.search input{flex:1 1 260px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px 12px;font-family:var(--font-mono);font-size:.95rem}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:9px 14px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--accent-soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.quiet{padding:5px 10px;font-size:.85rem;color:var(--muted)}
+.msg{min-height:1.3em;font-size:.88rem;color:var(--muted);margin:0 2px}
+.msg.err{color:var(--crit)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:6px}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.pid{font-family:var(--font-mono);font-size:.85rem;font-weight:500;overflow-wrap:anywhere}
+.pill{font-size:.75rem;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--neutral-bg);color:var(--muted);white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good)} .pill.crit{background:var(--crit-bg);color:var(--crit)} .pill.info{background:var(--info-bg);color:var(--info)}
+.badge-new{font-size:.75rem;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--new-bg);color:var(--new)}
+.obj{margin:0;font-weight:500;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ent{margin:0;color:var(--muted);font-size:.9rem}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 16px;margin:0}
+dt{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.card-foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;font-size:.85rem}
+.card-foot a{color:var(--accent);font-weight:500}
+.pending{color:var(--muted);font-size:.9rem;margin:0}
+
+.empty{border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--muted);background:transparent;display:flex;flex-direction:column;gap:10px}
+.empty b{color:var(--ink)}
+.empty p{margin:0}
+.empty ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;align-items:flex-start}
+.rtitle{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-width:0}
+.rname{font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}
+.rtoggle{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:2px 0;cursor:pointer;text-align:left;min-width:0}
+.rtoggle:hover .rname{color:var(--accent)}
+.chev{flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);margin:0 2px}
+.rtoggle[aria-expanded="true"] .chev{transform:rotate(45deg) translate(-2px,-2px)}
+.wgroup{display:flex;flex-direction:column;gap:10px;min-width:0}
+.whead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:4px 0 8px;border-bottom:1px solid var(--line)}
+.rsum{margin:0;color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.chev{transition:transform .15s}}
+.rfilters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.78rem;border-radius:99px;padding:2px 10px;background:var(--neutral-bg);color:var(--muted);overflow-wrap:anywhere}
+.chip.ex{background:var(--crit-bg);color:var(--crit)}
+.res{display:flex;flex-direction:column}
+.res-item{display:flex;flex-direction:column;gap:6px;padding:12px 0 12px 10px;border-top:1px solid var(--line);border-left:3px solid transparent}
+.res-item.new{border-left-color:var(--new)}
+.res-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;align-items:center}
+.res-meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.res-acts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.85rem}
+.res-acts a{color:var(--accent);font-weight:500}
+.closes{font-size:.75rem;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--info-bg);color:var(--info);white-space:nowrap}
+.closes.soon{background:var(--new-bg);color:var(--new)}
+.closes.late{background:var(--neutral-bg);color:var(--muted)}
+.fase{font-size:.75rem;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--neutral-bg);color:var(--muted);white-space:nowrap}
+.fase.obs{background:var(--accent-soft);color:var(--accent)}
+.fase.oferta{background:var(--good-bg);color:var(--good)}
+.fase.manif{background:var(--new-bg);color:var(--new)}
+
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.feed li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.feed li:last-child{border-bottom:0}
+.feed .when{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;grid-row:span 2;width:84px}
+.feed .what{overflow-wrap:anywhere}
+.feed .who{font-family:var(--font-mono);font-size:.78rem;color:var(--muted)}
+.feed li.new .what{font-weight:600}
+.feed li.new .when::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--new);margin-right:6px}
+.feed-card{padding:6px 16px}
+.feed-empty{padding:12px 0;color:var(--muted);margin:0}
+.older{border-top:1px solid var(--line)}
+.older summary{cursor:pointer;color:var(--muted);font-size:.85rem;padding:10px 0}
+.older .feed{padding-bottom:6px}
+
+.notice{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
+@media (prefers-reduced-motion:no-preference){.btn{transition:background-color .15s,filter .15s}}
+</style>
+
+<div class="wrap" id="app">
+  <header>
+    <div>
+      <h1>Radar de Licitaciones</h1>
+      <p>Procesos abiertos de SECOP que coinciden con tus radares, y los procesos que sigues. Para crear, cambiar o actualizar, habla con Claude.</p>
+    </div>
+    <div class="fresh" id="fresh" aria-live="polite">
+      <div class="fresh-line"><span class="dot"></span><span id="fresh-txt">Conectando…</span></div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </header>
+
+  <div id="gate" class="notice" hidden></div>
+
+  <div id="main" hidden>
+    <div class="tabs" role="tablist" aria-label="Secciones">
+      <button class="tab" id="tab-radar" role="tab" type="button" aria-selected="true">Radar</button>
+      <button class="tab" id="tab-watch" role="tab" type="button" aria-selected="false">Mis procesos</button>
+    </div>
+
+    <div id="panel-radar" class="panel">
+      <div class="sec-head"><h2>Mis radares</h2><span class="ent" id="radar-count"></span></div>
+      <p class="ent">Para crear, cambiar o borrar un radar, díselo a Claude.</p>
+      <p class="msg" id="rmsg" role="status" aria-live="polite"></p>
+      <div class="col" id="radars"></div>
+    </div>
+
+    <div id="panel-watch" class="panel" hidden>
+      <form class="search" id="addform" autocomplete="off">
+        <input id="pid" name="pid" type="text" inputmode="text" spellcheck="false" placeholder="Número de proceso, p. ej. CO1.REQ.5123456" aria-label="Número de proceso">
+        <button class="btn primary" type="submit">Seguir proceso</button>
+      </form>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <div class="layout">
+        <section class="col" aria-labelledby="h-watch">
+          <div class="sec-head"><h2 id="h-watch">Mis procesos</h2><span class="ent" id="watch-count"></span></div>
+          <div class="col" id="watch"></div>
+        </section>
+        <section class="col" aria-labelledby="h-feed">
+          <div class="sec-head">
+            <h2 id="h-feed">Cambios</h2>
+          </div>
+          <div class="card feed-card">
+            <ul class="feed" id="feed"></ul>
+            <details class="older" id="older" hidden><summary>Cambios anteriores</summary><ul class="feed" id="feed-old"></ul></details>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* The page never calls SECOP. Claude (skills of the radar-licitaciones plugin) writes the db;
+   the page only reads it, plus one small write of its own: the watchlist (follow / unfollow), keeping lastSeen as it is.
+   What counts as seen (radar "seen" ids, watchlist lastSeen) is Claude's alone: new for one refresh, seen on the next. */
+var MAX_WATCH = 30, MAX_RADARS = 5, MAX_SEEN = 500, STALE_MS = 24*60*60*1000;
+var SAY = {radar:"actualiza mi radar", watch:"actualiza mis procesos", crear:"crea un radar de licitaciones"};
+var S = { list:[], lastSeen:null, procs:new Map(), subs:new Map(), meta:null, cfgLoaded:false,
+          radars:[], rres:new Map(), tab:"radar" };
+var db=null, cfgRef=null;
+
+function $(s){return document.querySelector(s)}
+function h(tag, props){
+  var el=document.createElement(tag), kids=Array.prototype.slice.call(arguments,2);
+  Object.keys(props||{}).forEach(function(k){
+    var v=props[k]; if(v==null||v===false) return;
+    if(k==="class") el.className=v; else if(k.slice(0,2)==="on") el.addEventListener(k.slice(2),v); else el.setAttribute(k,v===true?"":v);
+  });
+  (function add(list){ list.forEach(function(c){ if(c==null||c===false) return; if(Array.isArray(c)) return add(c); el.append(c.nodeType?c:document.createTextNode(String(c))); }); })(kids);
+  return el;
+}
+function setMsg(t,err){ var m=$(S.tab==="radar"?"#rmsg":"#msg"); m.textContent=t||""; m.className="msg"+(err?" err":""); }
+/* Any date-ish value to epoch ms. Values without a timezone are UTC, as the SECOP data is stored. */
+function ts(v){
+  if(v==null||v==="") return NaN;
+  if(typeof v==="number") return v;
+  if(typeof v==="object"){
+    if(typeof v.toMillis==="function") return v.toMillis();
+    if(typeof v.seconds==="number") return v.seconds*1000;
+    return NaN;
+  }
+  var s=String(v).trim();
+  if(/^\d{4}-\d{2}-\d{2} \d/.test(s)) s=s.replace(" ","T");
+  if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(s)) s+="Z";
+  return Date.parse(s);
+}
+function fmtDate(s,withTime){
+  if(!s) return "—"; var t=ts(s); if(isNaN(t)) return String(s); var d=new Date(t);
+  var o=withTime?{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}:{day:"numeric",month:"short",year:"numeric"};
+  return d.toLocaleString("es-CO",o);
+}
+function fmtDay(s){
+  var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||"")); if(!m) return "—";
+  return new Date(Number(m[1]),Number(m[2])-1,Number(m[3])).toLocaleDateString("es-CO",{day:"numeric",month:"short",year:"numeric"});
+}
+function fmtMoney(v){
+  if(typeof v==="number"&&isFinite(v)) return new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(v);
+  return v==null||v===""?"—":String(v);
+}
+function statusClass(s){
+  s=String(s||"").toLowerCase();
+  if(/adjudic|celebrad|firmad/.test(s)) return "good";
+  if(/cancel|desiert|revoc|suspend/.test(s)) return "crit";
+  if(/public|abiert|recepci|evalua|borrador/.test(s)) return "info";
+  return "";
+}
+function safeUrl(u){ return typeof u==="string" && u.indexOf("https://")===0 ? u : null; }
+function normId(raw){ return String(raw||"").trim().toUpperCase().replace(/\s+/g,""); }
+function ago(t){
+  var m=Math.round((Date.now()-t)/60000);
+  if(isNaN(m)) return "";
+  if(m<1) return "hace un momento";
+  if(m<60) return "hace "+m+" min";
+  var hh=Math.round(m/60); if(hh<48) return "hace "+hh+" h";
+  return "hace "+Math.round(hh/24)+" días";
+}
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function daysTo(s){
+  if(!s) return NaN;
+  return Math.round((Date.parse(String(s).slice(0,10)+"T00:00:00Z")-Date.parse(todayStr()+"T00:00:00Z"))/86400000);
+}
+function closesChip(cierre){
+  var d=daysTo(cierre);
+  if(isNaN(d)) return h("span",{class:"closes late"},"Sin fecha de cierre");
+  var txt=d<0?"Cerró":d===0?"Cierra hoy":d===1?"Cierra mañana":"Cierra en "+d+" días";
+  return h("span",{class:"closes"+(d<0?" late":d<=3?" soon":"")},txt);
+}
+function dbErrText(e){
+  var c=e&&e.code;
+  if(c==="invalid_argument") return "No se pudo guardar: tu usuario no tiene permiso de escritura en esta página, o el dato no es válido.";
+  if(c==="quota_exceeded") return "Se llenó el almacenamiento de esta página. Deja de seguir algún proceso e intenta de nuevo.";
+  if(c==="unavailable"||c==="resource_exhausted") return "Sin conexión con los datos. Intenta de nuevo en unos segundos.";
+  return "No se pudo guardar. Intenta de nuevo en unos segundos.";
+}
+function copyBtn(text,holder,label){
+  label=label||"Copiar";
+  var b=h("button",{class:"btn quiet",type:"button"},label);
+  b.addEventListener("click",function(){
+    function ok(){ b.textContent="Copiado"; setTimeout(function(){ b.textContent=label; },1500); }
+    function fallback(){
+      try{ var r=document.createRange(); r.selectNodeContents(holder); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="Seleccionado: copia con Ctrl+C"; }catch(_){}
+    }
+    try{ navigator.clipboard.writeText(text).then(ok,fallback); }catch(_){ fallback(); }
+  });
+  return b;
+}
+/* "Dile a Claude: «frase» [Copiar]" */
+function sayLine(phrase,lead){
+  var code=h("code",{class:"say"},"«"+phrase+"»");
+  return h("span",{class:"sayline"},lead||"Dile a Claude: ",code,copyBtn(phrase,code));
+}
+
+/* ---------- the page's own writes (one at a time per document) ---------- */
+var wq=Promise.resolve();
+function persist(list,lastSeen){
+  wq=wq.then(function(){
+    return cfgRef.set({processes:list,lastSeen:lastSeen,updatedAt:new Date().toISOString()});
+  }).catch(function(e){ setMsg(dbErrText(e),true); });
+  return wq;
+}
+/* radarId: the radar it was followed from (groups "Mis procesos"); null when typed by hand. */
+function addProcess(raw,radarId){
+  var id=normId(raw);
+  if(!/^[A-Z0-9._:+@~-]{3,80}$/.test(id)){ setMsg("Escribe un número de proceso válido, por ejemplo CO1.REQ.5123456.",true); return; }
+  if(S.list.some(function(x){return x.id===id})){ setMsg("Ya sigues "+id+".",true); return; }
+  if(S.list.length>=MAX_WATCH){ setMsg("Puedes seguir hasta "+MAX_WATCH+" procesos. Deja de seguir alguno para agregar otro.",true); return; }
+  var now=new Date().toISOString();
+  setMsg(""); $("#pid").value="";
+  persist(S.list.concat([{id:id,addedAt:now,radar:radarId||null}]),S.lastSeen||now).then(function(){
+    setMsg("Siguiendo "+id+". Para traer su estado, dile a Claude «"+SAY.watch+"».");
+  });
+}
+function removeProcess(id){ persist(S.list.filter(function(x){return x.id!==id}),S.lastSeen); }
+
+/* ---------- subscriptions ---------- */
+var raf=0;
+function schedule(){ if(raf) return; raf=requestAnimationFrame(function(){ raf=0; render(); }); }
+function syncSubs(){
+  var want=new Set(S.list.map(function(x){return x.id}));
+  S.subs.forEach(function(un,id){ if(!want.has(id)){ un(); S.subs.delete(id); S.procs.delete(id); } });
+  want.forEach(function(id){
+    if(S.subs.has(id)) return;
+    var un=db.doc("processes/"+id).onSnapshot(function(snap){
+      S.procs.set(id, snap.exists?snap.data():null); schedule();
+    }, function(){ S.procs.set(id,null); schedule(); });
+    S.subs.set(id,un);
+  });
+}
+
+/* ---------- render: header ---------- */
+function renderFresh(){
+  var box=$("#fresh"), t=$("#fresh-txt"), hint=$("#hint");
+  var asOf=null, last=NaN, warn=null;
+  if(S.tab==="radar"){
+    S.rres.forEach(function(v){ if(v&&v.datosAl&&(!asOf||ts(v.datosAl)>ts(asOf))) asOf=v.datosAl; });
+    S.radars.forEach(function(r){ var x=ts(r.lastRun); if(!isNaN(x)&&(isNaN(last)||x>last)) last=x; });
+  } else {
+    var m=S.meta; asOf=m&&m.asOf; last=m?ts(m.lastRun):NaN; warn=m&&m.warning;
+  }
+  var at=ts(asOf), stale=isNaN(last)||Date.now()-last>STALE_MS||!!warn;
+  box.className="fresh"+(isNaN(at)?"":(stale?" stale":" ok"));
+  if(isNaN(at)) t.textContent="Sin datos todavía";
+  else t.replaceChildren("Datos al ",h("b",null,fmtDate(at,true)));
+  var parts=[];
+  if(!isNaN(last)) parts.push("Actualizado "+ago(last));
+  if(warn) parts.push(String(warn));
+  hint.replaceChildren(
+    parts.length?h("span",null,parts.join(" · ")):null,
+    sayLine(S.tab==="radar"?SAY.radar:SAY.watch,"Para actualizar, dile a Claude: "));
+}
+
+/* ---------- render: radar ---------- */
+/* Phase chip, from the server's normalized phase: amber when the viewer must manifest interest or prequalify
+   (or be left out), teal while observations are open, green while offers are received, grey for anything else. */
+var FASE_CLS={"presentación de observaciones":" obs","manifestación de interés o precalificación":" manif","presentación de ofertas":" oferta"};
+/* The server's closed set is these three plus "Otra etapa", which stays grey. */
+var FASE_TIP={" obs":"Aún puedes pedir cambios al pliego"," manif":"Debes manifestar interés o precalificar para poder ofertar"," oferta":"Recibiendo ofertas hasta el cierre","":"Etapa sin equivalente claro: revisa el cronograma en SECOP"};
+function faseChip(f){
+  if(typeof f!=="string"||!f.trim()||/^no definido$/i.test(f.trim())) return null;
+  var cls=FASE_CLS[f.trim().toLowerCase()]||"";
+  return h("span",{class:"fase"+cls,title:FASE_TIP[cls]},f.trim());
+}
+function resultItem(it,seen,rid){
+  var isNew=!seen.has(it.id), link=safeUrl(it.url), following=S.list.some(function(x){return x.id===it.id});
+  return h("div",{class:"res-item"+(isNew?" new":"")},
+    h("div",{class:"res-top"},
+      h("span",{class:"ent"},it.entidad||"Entidad sin nombre"),
+      h("span",{style:"display:flex;gap:8px;flex-wrap:wrap"},isNew?h("span",{class:"badge-new"},"Nuevo"):null,faseChip(it.fase),closesChip(it.cierre))),
+    h("p",{class:"obj"},it.objeto||"Sin descripción"),
+    h("div",{class:"res-meta"},
+      h("span",null,fmtMoney(it.valor)),
+      it.modalidad?h("span",null,it.modalidad):null,
+      it.departamento?h("span",null,it.departamento):null,
+      it.cierre?h("span",null,"Cierre "+fmtDay(it.cierre)):null,
+      it.publicado?h("span",null,"Publicado "+fmtDay(it.publicado)):null),
+    h("div",{class:"res-acts"},
+      link?h("a",{href:link,target:"_blank",rel:"noopener noreferrer"},"Ver en SECOP"):null,
+      h("span",{class:"pid"},it.id),
+      following?h("span",{class:"pill good"},"Siguiendo"):h("button",{class:"btn quiet",type:"button",onclick:function(){addProcess(it.id,rid)}},"Seguir")));
+}
+/* Collapsed state is a per-viewer convenience: browser storage, never the db. Unset = open when it is the only radar or has news. */
+var OPEN={}; try{ OPEN=JSON.parse(localStorage.getItem("radarOpen")||"{}")||{}; }catch(_){ OPEN={}; }
+function isOpen(r,nNew){ return Object.prototype.hasOwnProperty.call(OPEN,r.id)?!!OPEN[r.id]:(S.radars.length===1||nNew>0); }
+function setOpen(id,v){
+  OPEN[id]=v; try{ localStorage.setItem("radarOpen",JSON.stringify(OPEN)); }catch(_){}
+  renderRadar();
+  var b=document.querySelector('.rtoggle[data-rid="'+id.replace(/["\\]/g,"")+'"]'); if(b) b.focus();
+}
+var SEEN_OPEN=new Set(); /* "Ya vistos" sections the viewer opened, kept across re-renders of this view */
+function radarSummary(res,items){
+  if(!res) return "Aún no hay resultados.";
+  var total=typeof res.total==="number"?res.total:items.length, parts=[total===1?"1 proceso abierto":total+" procesos abiertos"];
+  var next=items.filter(function(x){ return daysTo(x.cierre)>=0; })
+    .sort(function(a,b){ return String(a.cierre).localeCompare(String(b.cierre)); })[0];
+  if(next) parts.push("próximo cierre "+fmtDay(next.cierre));
+  return parts.join(" · ");
+}
+function radarCard(r){
+  var res=S.rres.get(r.id), seen=new Set(Array.isArray(r.seen)?r.seen:[]);
+  var all=res&&Array.isArray(res.items)?res.items.filter(function(x){return x&&x.id}):[];
+  /* Closed since the last search: hidden until the next one, which no longer returns them. */
+  var items=all.filter(function(x){ return !(daysTo(x.cierre)<0); }), nClosed=all.length-items.length;
+  var fresh=items.filter(function(x){return !seen.has(x.id)}), old=items.filter(function(x){return seen.has(x.id)});
+  var nNew=fresh.length;
+  var card=h("article",{class:"card"}), chips=[];
+  (Array.isArray(r.incluir)?r.incluir:[]).forEach(function(x){ chips.push(h("span",{class:"chip"},x)); });
+  (Array.isArray(r.excluir)?r.excluir:[]).forEach(function(x){ chips.push(h("span",{class:"chip ex"},"sin "+x)); });
+  if(r.departamento) chips.push(h("span",{class:"chip"},r.departamento));
+  if(r.modalidad) chips.push(h("span",{class:"chip"},r.modalidad));
+  (Array.isArray(r.excluirModalidades)?r.excluirModalidades:[]).forEach(function(x){ chips.push(h("span",{class:"chip ex"},"sin "+x)); });
+  if(typeof r.vmin==="number") chips.push(h("span",{class:"chip"},"desde "+fmtMoney(r.vmin)));
+  if(typeof r.vmax==="number") chips.push(h("span",{class:"chip"},"hasta "+fmtMoney(r.vmax)));
+  var open=isOpen(r,nNew);
+  var toggle=h("button",{class:"rtoggle",type:"button","aria-expanded":String(open),"data-rid":r.id,
+      onclick:function(){ setOpen(r.id,!open); }},
+    h("span",{class:"chev","aria-hidden":"true"}),h("span",{class:"rname"},r.name||"Radar"));
+  card.append(h("div",{class:"rhead"},
+    h("div",{class:"rtitle"},toggle,nNew?h("span",{class:"badge-new"},nNew===1?"1 nuevo":nNew+" nuevos"):null)));
+  if(!open){ card.append(h("p",{class:"rsum"},radarSummary(res,items))); return card; }
+  card.append(h("div",{class:"rfilters"},chips));
+  if(!res){
+    card.append(h("p",{class:"pending"},"Aún no hay resultados. ",sayLine(SAY.radar)));
+    return card;
+  }
+  if(!items.length) card.append(h("p",{class:"pending"},"Ningún proceso abierto cumplía este radar en la última actualización."));
+  else {
+    if(fresh.length){ var list=h("div",{class:"res"}); fresh.forEach(function(it){ list.append(resultItem(it,seen,r.id)); }); card.append(list); }
+    else card.append(h("p",{class:"pending"},"Sin procesos nuevos desde la última vez."));
+    if(old.length){
+      var det0=h("details",{class:"older"},h("summary",null,"Ya vistos ("+old.length+")"));
+      if(SEEN_OPEN.has(r.id)) det0.open=true;
+      det0.addEventListener("toggle",function(){ if(det0.open) SEEN_OPEN.add(r.id); else SEEN_OPEN.delete(r.id); });
+      var list0=h("div",{class:"res"}); old.forEach(function(it){ list0.append(resultItem(it,seen,r.id)); }); det0.append(list0);
+      card.append(det0);
+    }
+  }
+  var foot="Datos al "+fmtDate(res.datosAl,true)+" · mostrando "+all.length+" de "+(typeof res.total==="number"?res.total:all.length);
+  if(nClosed) foot+=" · "+(nClosed===1?"1 cerró":nClosed+" cerraron")+" desde la última actualización (ocultos)";
+  card.append(h("p",{class:"pending"},foot));
+  if(Array.isArray(res.avisos)&&res.avisos.length){
+    var det=h("details",{class:"older"},h("summary",null,"Avisos de los datos"));
+    res.avisos.forEach(function(a){ det.append(h("p",{class:"pending"},String(a))); });
+    card.append(det);
+  }
+  return card;
+}
+function renderRadar(){
+  var box=$("#radars"); box.replaceChildren();
+  $("#radar-count").textContent=S.radars.length?(S.radars.length+" de "+MAX_RADARS):"";
+  if(!S.radars.length){
+    box.append(h("div",{class:"empty"},h("b",null,"Aún no tienes radares."),
+      h("p",null,"Un radar es una búsqueda guardada de procesos abiertos, por ejemplo software en Santander. Claude te pregunta qué buscas, lo guarda aquí y lo actualiza cuando se lo pides."),
+      h("p",null,sayLine(SAY.crear,"Para empezar, dile a Claude: "))));
+    return;
+  }
+  S.radars.forEach(function(r){ box.append(radarCard(r)); });
+}
+
+/* ---------- render: mis procesos ---------- */
+function allEvents(){
+  var out=[], seen=ts(S.lastSeen);
+  S.list.forEach(function(it){
+    var p=S.procs.get(it.id); if(!p||!Array.isArray(p.events)) return;
+    var added=ts(it.addedAt);
+    p.events.forEach(function(ev){
+      var t=ts(ev.at);
+      out.push({at:ev.at,t:isNaN(t)?0:t,campo:ev.campo,de:ev.de,a:ev.a,texto:ev.texto,pid:it.id,
+        isNew: !isNaN(t) && !isNaN(seen) && t>seen && (isNaN(added)||t>=added)});
+    });
+  });
+  out.sort(function(a,b){ return b.t-a.t; });
+  return out;
+}
+function evText(ev){
+  if(ev.texto) return String(ev.texto);
+  var c=ev.campo?String(ev.campo):"Cambio";
+  if(ev.de!=null||ev.a!=null) return c+": "+(ev.de==null||ev.de===""?"—":ev.de)+" → "+(ev.a==null||ev.a===""?"—":ev.a);
+  return c;
+}
+function renderWatch(){
+  var box=$("#watch"); box.replaceChildren();
+  $("#watch-count").textContent=S.list.length?(S.list.length+" de "+MAX_WATCH):"";
+  if(!S.list.length){
+    box.append(h("div",{class:"empty"},h("b",null,"Aún no sigues ningún proceso."),
+      h("ol",null,
+        h("li",null,"Escribe un número de proceso arriba, o pulsa Seguir en un resultado del Radar."),
+        h("li",null,sayLine(SAY.watch,"Luego dile a Claude: ")),
+        h("li",null,"Aquí verás su estado, y a la derecha lo que cambie entre una actualización y la siguiente."))));
+    return;
+  }
+  if(!S.radarsLoaded){ box.append(h("p",{class:"pending"},"Cargando…")); return; }
+  var newBy={}; allEvents().forEach(function(e){ if(e.isNew) newBy[e.pid]=(newBy[e.pid]||0)+1; });
+  /* Groups: one per radar (in the Radar tab's order), then hand-added, then radars since deleted. */
+  var known=new Set(S.radars.map(function(r){return r.id})), groups=[], byKey={};
+  S.radars.forEach(function(r){ var g={key:r.id,title:r.name||"Radar",items:[]}; groups.push(g); byKey[r.id]=g; });
+  [{key:"_manual",title:"Agregados a mano"},{key:"_deleted",title:"De radares borrados"}].forEach(function(g){ g.items=[]; groups.push(g); byKey[g.key]=g; });
+  S.list.slice().reverse().forEach(function(it){
+    var k=typeof it.radar==="string"&&it.radar?(known.has(it.radar)?it.radar:"_deleted"):"_manual";
+    byKey[k].items.push(it);
+  });
+  var shown=groups.filter(function(g){return g.items.length});
+  shown.forEach(function(g){
+    var nNew=g.items.reduce(function(s,it){return s+(newBy[it.id]||0)},0);
+    var open=Object.prototype.hasOwnProperty.call(WOPEN,g.key)?!!WOPEN[g.key]:(shown.length===1||nNew>0);
+    var sec=h("section",{class:"wgroup"});
+    sec.append(h("div",{class:"whead"},
+      h("button",{class:"rtoggle",type:"button","aria-expanded":String(open),"data-wkey":g.key,onclick:function(){ setWOpen(g.key,!open); }},
+        h("span",{class:"chev","aria-hidden":"true"}),h("span",{class:"rname"},g.title+" ("+g.items.length+")")),
+      nNew?h("span",{class:"badge-new"},nNew===1?"1 cambio nuevo":nNew+" cambios nuevos"):null));
+    box.append(sec);
+    /* One bad card must not hide its group or the rest of the list. */
+    if(open) g.items.forEach(function(it){
+      try{ sec.append(watchCard(it,newBy[it.id]||0)); }
+      catch(e){ sec.append(h("article",{class:"card"},h("span",{class:"pid"},it.id),h("p",{class:"pending"},"No se pudo mostrar este proceso."))); }
+    });
+  });
+}
+var WOPEN={}; try{ WOPEN=JSON.parse(localStorage.getItem("watchOpen")||"{}")||{}; }catch(_){ WOPEN={}; }
+function setWOpen(k,v){
+  WOPEN[k]=v; try{ localStorage.setItem("watchOpen",JSON.stringify(WOPEN)); }catch(_){}
+  renderWatch();
+  var b=document.querySelector('.rtoggle[data-wkey="'+String(k).replace(/["\\]/g,"")+'"]'); if(b) b.focus();
+}
+/* A followed process with no state of its own yet borrows what a radar already shows for it (display only,
+   nothing is written): its own radar first, then any other. Claude's next «actualiza mis procesos» replaces it. */
+function radarItem(id,prefer){
+  var keys=[]; if(prefer) keys.push(prefer); S.rres.forEach(function(_,k){ if(k!==prefer) keys.push(k); });
+  for(var i=0;i<keys.length;i++){
+    var res=S.rres.get(keys[i]), items=res&&Array.isArray(res.items)?res.items:[];
+    for(var j=0;j<items.length;j++) if(items[j]&&items[j].id===id) return {it:items[j],datosAl:res.datosAl};
+  }
+  return null;
+}
+function watchCard(it,n){
+    var p=S.procs.get(it.id), card=h("article",{class:"card"});
+    var ri=!p?radarItem(it.id,it.radar):null, rv=ri&&ri.it;
+    card.append(h("div",{class:"card-top"},
+      h("span",{class:"pid"},it.id),
+      h("span",{style:"display:flex;gap:8px;flex-wrap:wrap"},
+        n?h("span",{class:"badge-new"},n===1?"1 cambio nuevo":n+" cambios nuevos"):null,
+        p&&!p.notFound?faseChip(p.fase):rv?faseChip(rv.fase):null,
+        p&&!p.notFound?h("span",{class:"pill "+statusClass(p.estado)},p.estado||"Sin estado"):
+          rv&&rv.estado?h("span",{class:"pill "+statusClass(rv.estado)},rv.estado):null)));
+    if(!p&&rv){
+      if(rv.objeto) card.append(h("p",{class:"obj"},rv.objeto));
+      if(rv.entidad) card.append(h("p",{class:"ent"},rv.entidad));
+      card.append(h("dl",null,
+        h("div",null,h("dt",null,"Valor"),h("dd",null,fmtMoney(rv.valor))),
+        h("div",null,h("dt",null,"Cierre"),h("dd",null,fmtDay(rv.cierre))),
+        h("div",null,h("dt",null,"Modalidad"),h("dd",null,rv.modalidad||"—"))));
+      card.append(h("p",{class:"pending"},"Datos del radar"+(ri.datosAl?" al "+fmtDate(ri.datosAl):"")+". Para seguirlo de cerca, ",sayLine(SAY.watch,"dile a Claude: ")));
+    } else if(!p){
+      card.append(h("p",{class:"pending"},"Aún no hay datos de este proceso. ",sayLine(SAY.watch)));
+    } else if(p.notFound){
+      card.append(h("p",{class:"pending"},"No se encontró este número en los datos cubiertos. Revisa que esté bien escrito."));
+    } else {
+      if(p.objeto) card.append(h("p",{class:"obj"},p.objeto));
+      if(p.entidad) card.append(h("p",{class:"ent"},p.entidad));
+      card.append(h("dl",null,
+        h("div",null,h("dt",null,"Valor"),h("dd",null,fmtMoney(p.valor))),
+        h("div",null,h("dt",null,"Cierre"),h("dd",null,fmtDate(p.fecha_cierre))),
+        h("div",null,h("dt",null,"Modalidad"),h("dd",null,p.modalidad||"—"))));
+    }
+    var link=(p&&safeUrl(p.url))||(rv&&safeUrl(rv.url));
+    card.append(h("div",{class:"card-foot"},
+      h("span",null,
+        link?h("a",{href:link,target:"_blank",rel:"noopener noreferrer"},"Ver en SECOP"):null,
+        link&&p&&p.asOf?" · ":null, p&&p.asOf?("datos al "+fmtDate(p.asOf)):null),
+      h("button",{class:"btn quiet",type:"button",onclick:function(){removeProcess(it.id)}},"Dejar de seguir")));
+    return card;
+}
+function evItem(ev){
+  return h("li",{class:ev.isNew?"new":""},
+    h("span",{class:"when"},fmtDate(ev.at)),
+    h("span",{class:"what"},evText(ev)),
+    h("span",{class:"who"},ev.pid));
+}
+function renderFeed(){
+  var ul=$("#feed"), old=$("#feed-old"); ul.replaceChildren(); old.replaceChildren();
+  var evs=allEvents(), fresh=evs.filter(function(e){return e.isNew}), older=evs.filter(function(e){return !e.isNew}).slice(0,10);
+  if(!fresh.length){
+    ul.append(h("li",{style:"display:block"},h("p",{class:"feed-empty"},
+      !S.list.length?"Los cambios de los procesos que sigas aparecerán aquí.":
+      evs.length?"Sin cambios en la última actualización.":"Sin cambios registrados todavía. Cuando un proceso cambie de estado, plazo, valor o adjudicación, aparecerá aquí.")));
+  }
+  fresh.slice(0,60).forEach(function(ev){ ul.append(evItem(ev)); });
+  older.forEach(function(ev){ old.append(evItem(ev)); });
+  $("#older").hidden=!older.length;
+}
+function render(){ renderFresh(); renderRadar(); renderWatch(); renderFeed(); }
+
+/* ---------- tabs ---------- */
+function setTab(t){
+  S.tab=t==="watch"?"watch":"radar";
+  $("#tab-watch").setAttribute("aria-selected",String(S.tab==="watch"));
+  $("#tab-radar").setAttribute("aria-selected",String(S.tab==="radar"));
+  $("#panel-watch").hidden=S.tab!=="watch"; $("#panel-radar").hidden=S.tab!=="radar";
+  try{ localStorage.setItem("tab",S.tab); }catch(_){}
+  setMsg(""); renderFresh();
+}
+function initTabs(){
+  $("#tab-watch").addEventListener("click",function(){ setTab("watch"); });
+  $("#tab-radar").addEventListener("click",function(){ setTab("radar"); });
+  var t="radar"; try{ t=localStorage.getItem("tab")||"radar"; }catch(_){}
+  setTab(t);
+}
+
+/* ---------- boot ---------- */
+function gate(text){ var g=$("#gate"); g.hidden=false; g.textContent=text; $("#main").hidden=true; }
+async function boot(){
+  $("#addform").addEventListener("submit",function(e){ e.preventDefault(); addProcess($("#pid").value); });
+  initTabs();
+  if(!window.claude||!window.claude.use){ gate("Esta página necesita abrirse desde Claude con tu cuenta."); return; }
+  gate("Conectando…");
+  try{ db=await claude.use("db"); }catch(e){ db=null; }
+  if(!db){ gate("Abre esta página con tu cuenta de Claude para ver tus radares."); return; }
+
+  $("#gate").hidden=true; $("#main").hidden=false;
+  cfgRef=db.doc("config/watchlist");
+  var timer=setTimeout(function(){ if(!S.cfgLoaded) setMsg("No se pudo conectar con los datos todavía. Revisa tu conexión.",true); },10000);
+  cfgRef.onSnapshot(function(snap){
+    S.cfgLoaded=true; clearTimeout(timer);
+    var d=snap.exists?snap.data():null;
+    S.list=d&&Array.isArray(d.processes)?d.processes.filter(function(x){return x&&typeof x.id==="string"}):[];
+    S.lastSeen=d&&d.lastSeen||null;
+    syncSubs(); schedule();
+  },function(e){ setMsg(dbErrText(e),true); });
+  db.doc("meta/status").onSnapshot(function(snap){ S.meta=snap.exists?snap.data():null; schedule(); },function(){});
+  db.collection("radars").onSnapshot(function(snap){
+    S.radars=snap.docs.map(function(d){ var x=Object.assign({},d.data()); x.id=d.id; return x; })
+      .sort(function(a,b){ return String(a.createdAt||"").localeCompare(String(b.createdAt||"")); });
+    S.radarsLoaded=true; schedule();
+  },function(e){ S.radarsLoaded=true; schedule(); setMsg(dbErrText(e),true); });
+  db.collection("radarResults").onSnapshot(function(snap){
+    var m=new Map(); snap.docs.forEach(function(d){ m.set(d.id,d.data()); }); S.rres=m; schedule();
+  },function(){});
+  setInterval(renderFresh,60000);
+  render();
+}
+boot();
+})();
+</script>
