@@ -51,7 +51,7 @@ Los pasos de abajo son la guía; este objetivo manda cuando no alcancen.
    - **Modalidad: elegir una o quitar algunas.** Una va en `modalidad`; las que se quitan, en `excluirModalidades`. No uses las dos a la vez. Quita modalidades por tu cuenta solo si traen mucho ruido y no son donde el usuario suele ofertar.
    - **Rango de valor en pesos.** «50 millones» es `50000000`.
    - **Nombre.** Ponle uno corto tú; el usuario lo puede cambiar.
-3. **Busca y afina.** Llama a `procesos_abiertos` con los argumentos del esquema. Lee los resultados como los leería el usuario y ajusta frases, exclusiones o filtros hasta que lo que queda encaje con su oferta. Con más de 150 resultados, afina; con cero o muy pocos, amplía con sinónimos. Entre esos extremos decide por la calidad, no por el número.
+3. **Busca y afina.** Llama a `procesos_abiertos` con los argumentos del esquema, siempre con `incluir_descripcion: true` para tener el objeto completo. Lee los resultados como los leería el usuario y ajusta frases, exclusiones o filtros hasta que lo que queda encaje con su oferta. Con más de 150 resultados, afina; con cero o muy pocos, amplía con sinónimos. Entre esos extremos decide por la calidad, no por el número.
 4. **Guarda** sin pedir confirmación: el usuario pidió crear un radar. Un solo `batch`, con la búsqueda final:
    - `set` de `radars/<id>` con todos los campos del esquema, `lastRun` = ahora y `seen` = `[]`.
    - `set` de `radarResults/<id>` según el esquema.
@@ -78,7 +78,7 @@ Confirma con el nombre. Borra `radars/<id>` y `radarResults/<id>`, con `if_versi
 Por defecto, todos los radares. Si el usuario nombra uno, solo ese. Para cada radar:
 
 1. Lee los resultados anteriores (`radarResults/<id>`) antes de reemplazarlos.
-2. Llama a `procesos_abiertos` con sus argumentos.
+2. Llama a `procesos_abiertos` con sus argumentos (incluido `incluir_descripcion: true`).
 3. Arma `radarResults/<id>` según el esquema y escríbelo con `set` (con `if_version` si ya existía).
 4. `update` del radar: `lastRun` = ahora, y `seen` = `seen` más los ids de los resultados anteriores, conservando los últimos 500. Lo que se mostró en una actualización pasa a visto en la siguiente.
 

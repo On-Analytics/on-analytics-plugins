@@ -56,7 +56,7 @@ Cada elemento de `items`:
 |---|---|
 | `id` | `id` (es el `CO1.REQ…`) |
 | `entidad` | `entidad` |
-| `objeto` | El texto completo: `descripcion` si la respuesta la trae y no está vacía; si no, `objeto`. Nunca lo cortes. |
+| `objeto` | El texto completo: `descripcion` (pídela con `incluir_descripcion: true`) si no está vacía; si no, `objeto`. Nunca lo cortes. |
 | `modalidad` | `modalidad` |
 | `publicado` | `fecha_publicacion` (`AAAA-MM-DD`) |
 | `cierre` | `cierre_recepcion` (`AAAA-MM-DD`) |
@@ -91,6 +91,7 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 | `vmin` | `valor_minimo` |
 | `vmax` | `valor_maximo` |
 | siempre | `limite: 50` |
+| siempre | `incluir_descripcion: true` (trae `descripcion`, el objeto completo; sin esto, `objeto` llega cortado en 200 caracteres) |
 
 No pases argumentos vacíos o `null`.
 
