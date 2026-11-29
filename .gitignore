@@ -1,5 +1,6 @@
-# Claude Code: ajustes locales y personales
+# Claude Code: ajustes y notas locales y personales
 .claude/settings.local.json
+CLAUDE.local.md
 
 # Secretos
 .env
