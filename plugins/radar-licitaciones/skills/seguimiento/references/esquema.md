@@ -44,8 +44,8 @@ Mismo `<id>` que el radar. Se reemplaza entero en cada búsqueda (`set`).
 
 | Campo | Tipo | De dónde sale (respuesta de `procesos_abiertos`) |
 |---|---|---|
-| `items` | lista | Uno por cada elemento de `procesos`, en el mismo orden (vienen por cierre más cercano). |
-| `total` | número | `total_disponible`. |
+| `items` | lista | Uno por cada elemento de `procesos`, en el mismo orden (vienen por cierre más cercano). Si hubo segunda llamada (ver abajo), las dos listas unidas sin repetir ids y ordenadas por `cierre`, sin cierre al final: máximo 100. |
+| `total` | número | `total_disponible` de la primera llamada. |
 | `datosAl` | texto | `datos_al`, convertido como arriba. |
 | `fetchedAt` | texto ISO | Ahora. |
 | `avisos` | lista de textos | Las primeras 6 `advertencias`, cada una de máximo 400 caracteres. |
@@ -94,6 +94,8 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 | siempre | `incluir_descripcion: true` (trae `descripcion`, el objeto completo; sin esto, `objeto` llega cortado en 200 caracteres) |
 
 No pases argumentos vacíos o `null`.
+
+**Segunda llamada, solo al actualizar.** Si `total_disponible` es mayor que los devueltos y hay resultados anteriores, repite la llamada con los mismos argumentos más `desde` = la fecha (`AAAA-MM-DD`) del `datosAl` anterior. Trae lo publicado desde la última actualización, que por cerrar más tarde queda fuera de los primeros 50. Una sola vez por radar y actualización.
 
 ## Perfil de la empresa
 

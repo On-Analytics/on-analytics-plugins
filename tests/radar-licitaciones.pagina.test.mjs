@@ -45,8 +45,9 @@ function fixture() {
   return { docs, cols };
 }
 
-function render({ tab, open = {} }) {
+function render({ tab, open = {}, tweak }) {
   const { docs, cols } = fixture();
+  if (tweak) tweak(cols);
   const errors = [];
   const vc = new VirtualConsole();
   vc.on("jsdomError", (e) => errors.push(e.message));
@@ -140,4 +141,27 @@ test("El objeto sale completo: la página no lo recorta", async () => {
     assert.notEqual(st.overflow, "hidden", "el objeto no debe ocultar texto");
     assert.ok(!/line-clamp/.test(html.match(/\.obj\{[^}]*\}/)[0]), "el estilo de .obj no debe limitar líneas");
   } finally { close(); }
+});
+
+test("Radar con tope: 100 procesos (50 + publicados desde la última vez), total de la primera llamada", async () => {
+  const item = (i) => ({ id: "CO1.REQ.T" + i, entidad: "ENT " + i, objeto: "OBJ " + i, cierre: FUTURE, valor: 5,
+    modalidad: "Licitación pública", url: "https://community.secop.gov.co/T" + i, estado: "Publicado", fase: "Presentación de ofertas" });
+  const items = Array.from({ length: 100 }, (_, i) => item(i));
+  const tweak = (cols) => {
+    cols.radars[1].data.seen = items.slice(0, 60).map((x) => x.id);
+    cols.radarResults[1].data = { total: 455, datosAl: "2026-01-01T08:00:00", items };
+  };
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak });
+  try {
+    assert.deepEqual(errors, []);
+    const b = [...d.querySelectorAll("#radars article.card")][1];
+    assert.match(text(b.querySelector(".badge-new")), /40 nuevos/);
+    assert.match(text(b.querySelector("details.older summary")), /Ya vistos \(60\)/);
+  } finally { close(); }
+  const plegado = await render({ tab: "radar", open: { rB: false }, tweak });
+  try {
+    assert.deepEqual(plegado.errors, []);
+    const b = [...plegado.d.querySelectorAll("#radars article.card")][1];
+    assert.match(text(b.querySelector(".rsum")), /455 procesos abiertos/, "el total es el de la primera llamada, no los guardados");
+  } finally { plegado.close(); }
 });
