@@ -56,7 +56,7 @@ Cada elemento de `items`:
 |---|---|
 | `id` | `id` (es el `CO1.REQ…`) |
 | `entidad` | `entidad` |
-| `objeto` | `objeto` |
+| `objeto` | El texto completo: `descripcion` si la respuesta la trae y no está vacía; si no, `objeto`. Nunca lo cortes. |
 | `modalidad` | `modalidad` |
 | `publicado` | `fecha_publicacion` (`AAAA-MM-DD`) |
 | `cierre` | `cierre_recepcion` (`AAAA-MM-DD`) |

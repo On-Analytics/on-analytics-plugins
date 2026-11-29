@@ -111,7 +111,7 @@ Por radar: nombre, criterios en una línea, última actualización, total y nuev
   - *Presentación de ofertas*: ya solo queda ofertar antes del cierre.
   - *Otra etapa*: el servidor no la pudo ubicar en las anteriores. No adivines qué permite; sugiere revisar el cronograma en SECOP.
   - Son los cuatro valores posibles. Si llega uno distinto, nómbralo tal cual y trátalo como *Otra etapa*.
-- Muestra el objeto con las palabras de SECOP, sin reescribirlo; si es largo, córtalo. Tu frase de por qué le sirve va aparte, marcada como tuya.
+- Muestra el objeto completo, con las palabras de SECOP: sin reescribirlo y sin cortarlo. Tu frase de por qué le sirve va aparte, marcada como tuya.
 
 ## Reglas
 
