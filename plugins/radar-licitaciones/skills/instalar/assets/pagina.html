@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.15">
+<meta name="radar-licitaciones-version" content="0.1.16">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos. The page only reads its db; Claude writes it from the chat. */
@@ -75,7 +75,7 @@ header p{margin:4px 0 0;color:var(--muted);max-width:58ch}
 .pill{font-size:.75rem;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--neutral-bg);color:var(--muted);white-space:nowrap}
 .pill.good{background:var(--good-bg);color:var(--good)} .pill.crit{background:var(--crit-bg);color:var(--crit)} .pill.info{background:var(--info-bg);color:var(--info)}
 .badge-new{font-size:.75rem;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--new-bg);color:var(--new)}
-.obj{margin:0;font-weight:500;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.obj{margin:0;font-weight:500;overflow-wrap:anywhere}
 .ent{margin:0;color:var(--muted);font-size:.9rem}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 16px;margin:0}
 dt{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}

@@ -129,3 +129,15 @@ test("Pestañas: solo se ve la pestaña elegida (el atributo hidden oculta de ve
     } finally { close(); }
   }
 });
+
+test("El objeto sale completo: la página no lo recorta", async () => {
+  const { d, errors, close } = await render({ tab: "radar", open: { rA: true } });
+  try {
+    assert.deepEqual(errors, []);
+    const obj = d.querySelector("#radars .res-item .obj");
+    assert.ok(obj, "hay un objeto en pantalla");
+    const st = d.defaultView.getComputedStyle(obj);
+    assert.notEqual(st.overflow, "hidden", "el objeto no debe ocultar texto");
+    assert.ok(!/line-clamp/.test(html.match(/\.obj\{[^}]*\}/)[0]), "el estilo de .obj no debe limitar líneas");
+  } finally { close(); }
+});

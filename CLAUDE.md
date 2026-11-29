@@ -22,6 +22,7 @@ Radares de procesos abiertos de SECOP y seguimiento de procesos, en una página 
 ### Reglas al cambiar la página
 
 - Sube juntas la etiqueta `<meta name="radar-licitaciones-version">` de `pagina.html` y `version` en `plugin.json`. La skill `instalar` compara la etiqueta para saber si debe republicar.
+- Sube la versión con **cualquier** cambio del plugin (skills, esquema, página), no solo de la página: la sincronización de los usuarios puede guiarse por el número de versión. `npm test` exige que las dos versiones coincidan.
 - La página no declara `mcp`, solo `db` con reglas `{"path": "", "read": "admin", "write": "admin"}`.
 - Corre `npm test` antes de publicar. Carga la página en jsdom con una base de datos falsa y revisa cada vista; una revisión de sintaxis no basta. Si cambias una vista o agregas un caso, agrega su prueba en `tests/`.
 
