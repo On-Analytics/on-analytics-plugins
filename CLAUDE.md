@@ -4,18 +4,19 @@ Marketplace `on-analytics`. Cada plugin vive en `plugins/<nombre>/`. Hoy hay uno
 
 ## radar-licitaciones
 
-Radares de procesos abiertos de SECOP y seguimiento de procesos, en una página privada («Radar de Licitaciones») que Claude crea y actualiza desde el chat. Skills: `instalar`, `radar`, `seguimiento`. Conector: `.mcp.json`.
+Radares de procesos abiertos de SECOP y seguimiento de procesos, en una página privada («Radar de Licitaciones») que Claude crea y actualiza desde el chat. Skills: `instalar`, `radar`, `seguimiento`, `perfil`. Conector: `.mcp.json`.
 
 ### Cómo está hecho
 
 - **Todo pasa por el chat.** La página (`skills/instalar/assets/pagina.html`) no consulta SECOP: solo lee su base de datos de artefacto, que escriben las skills. Los radares se crean, cambian y actualizan solo desde el chat.
 - **La página casi no escribe.** Su única escritura es seguir o dejar de seguir un proceso (`config/watchlist`). No tiene formulario ni botones de «marcar como visto» ni de descartar.
 - **Instalación sin plantillas duplicadas.** La skill `instalar` publica la página en la cuenta del usuario y la encuentra después por el título exacto «Radar de Licitaciones».
-- **El esquema es el contrato.** `skills/*/references/esquema.md` define los campos entre skills y página. Son dos copias idénticas (radar y seguimiento) para que cada skill se cargue sola: si cambias una, copia el archivo completo a la otra, y si cambia un campo, cambia también la página.
+- **El esquema es el contrato.** `skills/*/references/esquema.md` define los campos entre skills y página. Son tres copias idénticas (radar, seguimiento y perfil) para que cada skill se cargue sola: si cambias una, copia el archivo completo a las otras, y si cambia un campo que la página muestra, cambia también la página.
 - **Las skills fijan objetivos, no guiones.** Dicen qué se busca («un radar que avise de lo que el usuario podría ofertar, sin ruido») y dejan que Claude juzgue. Claude propone ajustes al radar en la conversación cuando ve ruido.
 - **El usuario ve resultados, no el proceso.** Claude busca, prueba y afina por su cuenta y no narra las pruebas ni el ruido descartado. Muestra una lista ordenada por lo que le sirve al usuario y pregunta solo lo que cambia el resultado. Instalar la página y guardar el radar son parte del flujo: no se piden aparte.
 - **Visto y nuevo.** Al crear un radar, todo sale como nuevo: mostrar algo no lo marca como visto. Un proceso del radar, o un cambio en «Mis procesos», es nuevo durante una sola actualización y pasa a visto en la siguiente, o antes si el usuario se lo pide a Claude. «Mis procesos» solo tiene lo que el usuario eligió seguir. Solo Claude escribe `seen` y `lastSeen`. Cambiar un radar conserva `seen`.
 - **Fase.** Sale normalizada del servidor (`fase`, con `fase_original`) en `procesos_abiertos` y `detalle_proceso`. Valores: Presentación de observaciones, Manifestación de interés o precalificación, Presentación de ofertas, Otra etapa. La página colorea por valor exacto.
+- **Perfil.** `perfil/empresa` es un solo documento con lo que ofrece la empresa. Lo escribe la skill `perfil`, y `radar` cuando aprende algo de la empresa al crear o cambiar un radar; la página no lo muestra. No es un requisito: nadie llena un formulario antes de ver licitaciones. Experiencia, certificaciones y capacidad no filtran, ordenan, y Claude nunca dice que el usuario cumple requisitos (no ve los pliegos). Cambiar el perfil no cambia radares: Claude propone el ajuste.
 - **Modalidad.** Un radar elige una `modalidad` o quita varias (`excluirModalidades`), no las dos.
 - **La página.** En el radar, los nuevos van arriba y «Ya vistos» plegado; los cerrados se ocultan hasta la siguiente búsqueda. «Mis procesos» se agrupa por el radar de origen (campo `radar` de cada proceso seguido); un proceso sin estado propio muestra lo que trae su radar, sin escribirlo.
 
