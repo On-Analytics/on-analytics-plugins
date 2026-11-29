@@ -38,6 +38,8 @@ La página es un artefacto privado de claude.ai con base de datos. Muestra los r
    - que la página es privada: solo el usuario la ve hasta que la comparta;
    - el siguiente paso: «dile a Claude *crea un radar de licitaciones*».
 
+   Si te llamó otra skill del plugin (por ejemplo `radar`, al crear un radar), no respondas aparte: vuelve a esa tarea sin preguntar, y el enlace va en su respuesta final.
+
 ## Reglas
 
 - Publica `pagina.html` tal cual. No le hagas cambios ni «mejoras».
