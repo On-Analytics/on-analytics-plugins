@@ -1,11 +1,17 @@
 ---
 name: radar
-description: Crea, cambia, borra, lista y actualiza los radares de licitaciones guardados en la página «Radar de Licitaciones» del usuario, y le dice qué procesos nuevos encontraron. Úsala cuando el usuario diga «crea un radar», «actualiza mi radar», «qué hay nuevo en mi radar», «cambia» o «borra» un radar, o hable de sus radares. No la uses para una búsqueda puntual de licitaciones que no se guarda.
+description: Busca licitaciones abiertas de SECOP (contratación pública de Colombia) para lo que el usuario ofrece, y las guarda como radares en su página «Radar de Licitaciones» para avisarle de las nuevas. Úsala siempre que el usuario quiera encontrar licitaciones, procesos u oportunidades para vender al Estado, aunque no diga «radar»: «busca licitaciones de…», «qué licitaciones hay para mí», «hay procesos abiertos de…», «avísame cuando salgan licitaciones de…», «quiero venderle al Estado». También para crear, cambiar, borrar, listar o actualizar sus radares, y para «qué hay nuevo».
 ---
 
 # Radares de licitaciones
 
 Un radar es una búsqueda guardada de procesos abiertos de SECOP. Vive en la página «Radar de Licitaciones» del usuario y se crea, se cambia y se actualiza aquí, en el chat. La página no consulta SECOP: solo muestra lo que escribes.
+
+El usuario casi nunca dirá «radar». Pedirá licitaciones. Cualquier pedido de buscar licitaciones para su negocio entra por aquí:
+
+- **Ya tiene radares y pregunta qué hay** («qué licitaciones hay», «qué hay nuevo»): sigue «Actualizar».
+- **Busca algo** («busca licitaciones de software en Antioquia»): sigue «Buscar».
+- **Pide que le avisen** («avísame de licitaciones de…»): sigue «Crear un radar».
 
 Lee `references/esquema.md` antes de escribir. Tiene los campos exactos y qué es «nuevo».
 
@@ -14,8 +20,18 @@ Lee `references/esquema.md` antes de escribir. Tiene los campos exactos y qué e
 1. **Herramientas.** Necesitas la base de datos de artefactos (`ArtifactData`) y las herramientas de SECOP `procesos_abiertos` y `referencia_de_datos`, que vienen del conector SECOP-Analista del plugin.
    - Si faltan las de SECOP, dile al usuario que conecte el conector del plugin: en claude.ai, Customize → Plugins → radar-licitaciones → Connectors; en Claude Code, `/mcp`.
    - Si falta la de artefactos, dilo y detente.
-2. **La página.** Lista los artefactos del usuario y busca el título exacto «Radar de Licitaciones». Si no hay ninguna, instálala ya con la skill `instalar`, sin preguntar, y sigue: es parte de crear el radar, no un paso aparte. Si deja de existir a mitad de camino (una escritura falla con «not found»), reinstálala igual y vuelve a escribir. Si existe pero su etiqueta `radar-licitaciones-version` es distinta de la de `pagina.html` del plugin, actualízala con la skill `instalar` (sus datos se conservan), sin preguntar. Si hay varias, pregunta cuál.
+2. **La página.** Lista los artefactos del usuario y busca el título exacto «Radar de Licitaciones». Si no hay ninguna: para una búsqueda, no la instales todavía; para todo lo demás, instálala ya con la skill `instalar`, sin preguntar, y sigue: es parte de crear el radar, no un paso aparte. Si deja de existir a mitad de camino (una escritura falla con «not found»), reinstálala igual y vuelve a escribir. Si existe pero su etiqueta `radar-licitaciones-version` es distinta de la de `pagina.html` del plugin, actualízala con la skill `instalar` (sus datos se conservan), sin preguntar. Si hay varias, pregunta cuál.
 3. **Lee** la colección `radars`, y `radarResults` si vas a reportar resultados.
+
+## Buscar
+
+Una búsqueda es un radar sin guardar: misma calidad, sin tocar la página.
+
+1. Haz los pasos 2 y 3 de «Crear un radar»: pregunta solo lo que falte, busca y afina por tu cuenta, sin narrar las pruebas.
+2. Responde como en el paso 5 de «Crear un radar»: la lista ordenada por lo que le sirve, sin el ruido.
+3. Cierra con una sola línea: «¿Quieres que te avise cuando salgan nuevas? Lo guardo en tu página». Si dice que sí, sigue «Crear un radar» desde el paso 4 con esta misma búsqueda (y la página se instala si no existe). Si no, no guardes nada.
+
+No instales la página ni escribas en ella por una búsqueda: solo cuando el usuario quiere que le avisen.
 
 ## Crear un radar
 
