@@ -22,9 +22,10 @@ Radares de procesos abiertos de SECOP y seguimiento de procesos, en una página 
 
 - Sube juntas la etiqueta `<meta name="radar-licitaciones-version">` de `pagina.html` y `version` en `plugin.json`. La skill `instalar` compara la etiqueta para saber si debe republicar.
 - La página no declara `mcp`, solo `db` con reglas `{"path": "", "read": "admin", "write": "admin"}`.
-- Antes de publicar, carga la página en jsdom con una base de datos de prueba y revisa la vista que cambiaste. Una revisión de sintaxis no basta.
+- Corre `npm test` antes de publicar. Carga la página en jsdom con una base de datos falsa y revisa cada vista; una revisión de sintaxis no basta. Si cambias una vista o agregas un caso, agrega su prueba en `tests/`.
 
 ## Para todo el repositorio
 
-- `claude plugin validate .` y `claude plugin validate ./plugins/<nombre>` deben pasar.
+- `claude plugin validate .` y `claude plugin validate ./plugins/<nombre>` deben pasar, y `npm test` también.
+- `main` está protegida: todo cambio va por rama y PR, y el check `validar` (`.github/workflows/validar.yml`) debe pasar. Lo que llega a `main` se sincroniza solo a los usuarios que agregaron el marketplace.
 - El repositorio es público: no pongas correos, ids de cuentas, rutas personales ni enlaces privados de artefactos. Las notas internas van en `CLAUDE.local.md`, que no se sube.

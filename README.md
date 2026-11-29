@@ -4,8 +4,18 @@ Marketplace de plugins de On Analytics (`on-analytics`). Cada plugin vive en `pl
 
 ## Instalar
 
+**Claude Desktop o claude.ai:** Plugins → Añadir → **Añadir marketplace**, pega esta URL y deja activado «Sync automatically» para recibir las actualizaciones:
+
 ```
-/plugin marketplace add <usuario-de-github>/on-analytics-plugins
+https://github.com/On-Analytics/on-analytics-plugins
+```
+
+Luego instala el plugin que quieras de la lista.
+
+**Claude Code:**
+
+```
+/plugin marketplace add On-Analytics/on-analytics-plugins
 /plugin install <plugin>@on-analytics
 ```
 
@@ -29,10 +39,20 @@ Contiene:
 | `skills/seguimiento` | Agrega o quita procesos y los actualiza. |
 | `.mcp.json` | Conector SECOP-Analista (`https://secop-analista.onanalytics.co/mcp`). |
 
-## Probar en Claude Code
+## Desarrollo
+
+Pruebas (lo mismo que corre en cada PR):
 
 ```
+npm ci
+npm test
+claude plugin validate .
 claude plugin validate ./plugins/radar-licitaciones
+```
+
+Para probar una copia local en Claude Code antes de abrir el PR:
+
+```
 /plugin marketplace add <ruta-a-este-repositorio>
 /plugin install radar-licitaciones@on-analytics
 ```
