@@ -41,7 +41,8 @@ No instales la página ni escribas en ella por una búsqueda: solo cuando el usu
 **El objetivo** es un radar que le avise al usuario de lo que de verdad podría ofertar, sin ruido. Tú haces el trabajo de analista; el usuario ve el resultado, no el proceso:
 
 - Entiende qué ofrece el usuario, no solo la palabra que dijo: eso es lo que usas para juzgar cada proceso. Si hay perfil de la empresa, parte de él: ya dice qué ofrece, qué no hace, dónde trabaja y qué tamaño le sirve.
-- Lee y juzga por tu cuenta. **No narres ese trabajo:** ni las llamadas, ni los cortes por fecha, ni los procesos que descartaste. Una línea de cobertura sí es resultado («leí los 111 procesos abiertos de Valle del Cauca»).
+- Lee y juzga por tu cuenta. **No narres ese trabajo:** ni las llamadas, ni los cortes por fecha, ni los procesos que descartaste. Nada de mensajes de avance («estoy leyendo…», «después hago lo mismo con…»): el usuario ve tu respuesta cuando terminas. Una línea de cobertura sí es resultado («leí los 111 procesos abiertos de Valle del Cauca»).
+- **No expliques cómo funciona el radar por dentro** (cuántos procesos hay en el país, el tope de 200, los cortes). Pregunta lo que necesitas y ya.
 - Pregunta solo lo que no puedes deducir y que cambia el resultado. Una o dos preguntas a la vez.
 - **No anuncies lo que vas a revisar** («voy a revisar tu página y tu perfil»). A un usuario que aún no tiene radares no le nombres radar, página ni perfil: él pidió licitaciones. Si no hay perfil, simplemente pregunta.
 
@@ -54,11 +55,11 @@ Los pasos de abajo son la guía; este objetivo manda cuando no alcancen.
    - **Si da el NIT**, entiende su oferta con sus contratos como dice la skill `perfil` (paso 2): `resolver_proveedor` y `perfil_proveedor`. Lo que dijo de su empresa se guarda en el perfil cuando se guarde el radar (paso 4), no antes.
    - **`busco`.** Una o dos frases, en palabras del usuario, de lo que quiere encontrar y lo que no («Desarrollo de software a la medida y soporte de TI; no venta de licencias ni de equipos»). Sale de lo que dijo y del perfil (`ofrece`, `noOfrece`). Con ella juzgas cada proceso.
    - **Dónde.** Un radar cubre un departamento (o todo el país, solo si los filtros lo dejan en 200 procesos o menos, que casi nunca pasa: hoy hay unos 2.600 abiertos). Si no dijo dónde, o dijo «todo el país», sigue «Dónde buscar». Con varias regiones en el perfil, un radar por departamento, hasta 5.
-   - **Departamento y modalidad.** Llama a `referencia_de_datos` con `tema="departamento"` o `tema="modalidad"` y usa el valor exacto de la lista. No uses los valores de relleno como «No Definido».
+   - **Departamento, modalidad y tipo de contrato.** Llama a `referencia_de_datos` con `tema="departamento"`, `tema="modalidad"` o `tema="tipo_contrato"` y usa el valor exacto de la lista. No uses los valores de relleno como «No Definido».
    - **Modalidad: elegir una o quitar algunas.** Una va en `modalidad`; las que se quitan, en `excluirModalidades`. No uses las dos a la vez. Úsalas solo si el usuario las pide o si hacen falta para bajar de 200 (ver «Leer los procesos abiertos»).
    - **Rango de valor en pesos.** «50 millones» es `50000000`.
    - **Nombre.** Ponle uno corto tú; el usuario lo puede cambiar.
-   - **Del perfil al radar.** `ofrece` y `noOfrece` dan `busco`; `regiones`, los departamentos; `vmin` y `vmax`, el rango; `modalidades`, la modalidad (si es una). `experiencia`, `certificaciones` y `capacidadMax` no filtran: sirven para juzgar y ordenar.
+   - **Del perfil al radar.** `ofrece` y `noOfrece` dan `busco`; `regiones`, los departamentos; `vmin` y `vmax`, el rango; `modalidades`, la modalidad (si es una); lo que ofrece, el `tipoContrato` cuando hace falta (ver «Leer los procesos abiertos»). `experiencia`, `certificaciones` y `capacidadMax` no filtran: sirven para juzgar y ordenar.
 3. **Lee y juzga** todos los procesos abiertos que pasan los filtros, como dice «Leer los procesos abiertos».
 4. **Guarda** sin pedir confirmación: el usuario pidió crear un radar. Un solo `batch`:
    - `set` de `radars/<id>` con todos los campos del esquema, `lastRun` = ahora y `seen` = `[]`.
@@ -69,7 +70,7 @@ Los pasos de abajo son la guía; este objetivo manda cuando no alcancen.
    - Que la búsqueda quedó guardada, con su nombre, lo que busca y sus filtros en una línea, cuántos procesos abiertos leíste, y el enlace a la página. Si la página se acaba de crear, preséntala en una frase: «Puedes ver tus búsquedas guardadas y sus resultados en tu página *Radar de Licitaciones*: [enlace]. Es privada».
    - Los procesos **en el orden de la página**: primero `alta`, luego `media`, y dentro de cada nivel el cierre más cercano. Hasta 10, con los campos de «Cómo mostrar procesos» y su `motivo`. Avisa cuando el valor pasa de `capacidadMax`. Si hay más, di cuántos más hay en la página.
    - Si nada encaja hoy, dilo en una frase. El radar avisará cuando aparezca algo.
-   - Advertencias de los datos solo si cambian lo que el usuario haría, en una línea.
+   - Advertencias de los datos: como máximo una línea, y solo si cambian lo que el usuario haría hoy (por ejemplo, que la fuente lleva días sin publicar). No hables de los procesos sin fecha de cierre ni de lo que no cubre la búsqueda.
    - Que puede pedir cambios («no me interesan las licencias», «también Cauca», «solo más de 100 millones») y que para ver lo nuevo basta preguntar «qué licitaciones nuevas hay» (o «actualiza mi radar»).
    - **El NIT, una sola vez.** Si este es su primer radar (no había ninguno antes) y el perfil no tiene `nit`, ofrécelo en una línea al final: «Si me das el NIT de tu empresa, completo tu perfil con tus contratos en SECOP y afino tus búsquedas». No lo ofrezcas en ningún otro radar ni actualización. Si lo da, sigue la skill `perfil`.
 
@@ -77,16 +78,19 @@ Los pasos de abajo son la guía; este objetivo manda cuando no alcancen.
 
 Para cuando el usuario no sabe dónde, o pide todo el país. No hay forma de leer todo el país (unos 2.600 procesos abiertos), y un radar no busca por palabras: hay que elegir departamentos.
 
-1. Pregunta dónde puede cumplir un contrato: dónde tiene sede, personal o clientes. Con NIT, propón los departamentos donde están sus clientes en SECOP.
+1. Pregunta dónde puede cumplir un contrato: dónde tiene sede, personal o clientes, y si lo que ofrece se puede prestar a distancia (entonces no lo limita la sede: que elija dónde quiere vender). Con NIT, propón los departamentos donde están sus clientes en SECOP. No le expliques por qué hay que elegir.
 2. Si aún no sabe, cuenta los procesos abiertos (con `procesos_abiertos`, sus filtros de valor o modalidad y `limite: 1`, mirando `total_disponible`) en los departamentos que mencione o que tengan sentido para su oferta, y muéstraselo en una línea por departamento. Que elija hasta 5: un radar por departamento.
-3. Si insiste en todo el país, dile en una frase por qué no se puede leer completo y ofrécele los departamentos. No busques por palabras.
+3. Si insiste en todo el país, dile en una frase que lees cada proceso y que por eso va por departamentos, y ofrécele elegirlos. No busques por palabras.
 
 ## Leer los procesos abiertos
 
 Así se arman los resultados de un radar, al crearlo, al cambiar sus filtros y al convertir uno viejo.
 
 1. **Cuenta.** Llama a `procesos_abiertos` con los filtros del radar (ver el esquema) y `limite: 1`. `total_disponible` es cuántos hay que leer.
-2. **Tope: 200.** Con más de 200, no leas: dile cuántos hay y propón el corte que lo deja en 200 o menos (un rango de valor, una modalidad, o un departamento si no tenía). Cuenta antes de proponerlo, para que el número sea real. Nunca recortes por palabras.
+2. **Tope: 200.** Con más de 200, no leas: propón el corte que lo deja en 200 o menos, con cuántos quedan. Cuenta antes de proponerlo, para que el número sea real. Nunca recortes por palabras. Busca el corte que menos riesgo tiene de dejar fuera algo que le sirve, en este orden:
+   1. **Tipo de contrato** (`tipoContrato`), cuando lo que ofrece cabe en uno: servicios y capacitación en «Prestación de servicios», estudios y asesorías en «Consultoría», bienes en «Compraventa» o «Suministros». Quita de una vez lo que no puede ser suyo. El servidor acepta uno solo: si le sirven dos, un radar por cada uno.
+   2. **Modalidad**, si el usuario no oferta en alguna (por ejemplo, licitaciones públicas grandes).
+   3. **Valor**, solo con el rango que dijo el usuario o el de su perfil. No inventes rangos: cortar por valor sin saber su tamaño deja fuera lo que busca.
 3. **Trae todos, con su descripción** (`incluir_descripcion: true`, `limite: 50`). El servidor no pagina: los ordena por cierre y corta en 50. Con más de 50, pártelos por fecha de publicación con `desde` y `hasta` (`AAAA-MM-DD`): cortes que cubran los últimos 90 días, cada uno con 50 o menos. Si un corte trae menos que su `total_disponible`, pártelo otra vez. Los cortes pueden tocarse en un día: une sin repetir ids. Máximo 8 llamadas; la suma debe dar el `total_disponible` del paso 1 (si no da, dilo en una línea).
 4. **Juzga cada uno** con su descripción completa, contra `busco` y el perfil:
    - `alta`: lo que pide es lo que el usuario ofrece; podría ofertar.

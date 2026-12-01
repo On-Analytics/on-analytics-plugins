@@ -28,6 +28,7 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `departamento` | texto o `null` | Valor exacto de `referencia_de_datos(tema="departamento")`. |
 | `modalidad` | texto o `null` | Valor exacto de `referencia_de_datos(tema="modalidad")`. |
 | `excluirModalidades` | lista de textos | Modalidades que se restan, cada una con el valor exacto de `referencia_de_datos(tema="modalidad")`. Puede ir vacía; un radar viejo puede no tenerla, y entonces vale como vacía. No se usa junto con `modalidad`: o se elige una o se quitan algunas. |
+| `tipoContrato` | texto o `null` | Valor exacto de `referencia_de_datos(tema="tipo_contrato")`, por ejemplo «Prestación de servicios». Uno solo. Un radar viejo puede no tenerlo, y entonces vale como `null`. |
 | `vmin` | número entero o `null` | Presupuesto mínimo en pesos. |
 | `vmax` | número entero o `null` | Presupuesto máximo en pesos. |
 | `createdAt` | texto ISO | Al crear. No cambia al editar. |
@@ -35,7 +36,7 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `lastRun` | texto ISO o `null` | Última vez que se corrió la búsqueda. `null` = nunca. |
 | `seen` | lista de textos | Ids de procesos ya mostrados. Máximo 500 (conserva los últimos). Solo Claude escribe este campo; la página no. |
 
-Un radar necesita `name`, `busco` y filtros (`departamento`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) con los que haya **200 procesos abiertos o menos**: Claude los lee todos. Casi siempre eso exige un `departamento`.
+Un radar necesita `name`, `busco` y filtros (`departamento`, `tipoContrato`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) con los que haya **200 procesos abiertos o menos**: Claude los lee todos. Casi siempre eso exige un `departamento`.
 
 **Radares viejos.** Antes un radar buscaba por frases: tenía `incluir` (frases que debían aparecer) y `excluir` (frases que lo descartaban), y no tenía `busco`. La página todavía los muestra. Claude los convierte en la siguiente actualización: arma `busco`, borra `incluir` y `excluir`, y lee todo de nuevo.
 
@@ -89,6 +90,7 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 | `departamento` | `departamento` |
 | `modalidad` | `modalidad` |
 | `excluirModalidades` (si no está vacía) | `excluir_modalidades` |
+| `tipoContrato` | `tipo_contrato` |
 | `vmin` | `valor_minimo` |
 | `vmax` | `valor_maximo` |
 | para contar | `limite: 1` (cuenta con `total_disponible`) |

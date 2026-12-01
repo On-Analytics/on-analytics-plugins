@@ -171,7 +171,7 @@ test("Radar leído por Claude: busca, nivel y motivo, orden por nivel y luego ci
     url: "https://community.secop.gov.co/" + id, estado: "Publicado", fase: "Presentación de ofertas" }, extra);
   const tweak = (cols) => {
     cols.radars[1].data = { name: "Radar B", createdAt: "2026-01-02T00:00:00Z", busco: "Desarrollo de software y soporte de TI",
-      departamento: "Valle del Cauca", seen: [] };
+      departamento: "Valle del Cauca", tipoContrato: "Prestación de servicios", seen: [] };
     cols.radarResults[1].data = { total: 3, revisados: 111, datosAl: "2026-01-01T08:00:00", items: [
       it("CO1.REQ.MEDIA.PRONTO", { relevancia: "media", motivo: "Licencias con soporte", cierre: "2099-01-05" }),
       it("CO1.REQ.ALTA.TARDE", { relevancia: "alta", motivo: "Mantenimiento de equipos de cómputo", cierre: "2099-03-01" }),
@@ -184,6 +184,7 @@ test("Radar leído por Claude: busca, nivel y motivo, orden por nivel y luego ci
     const b = [...d.querySelectorAll("#radars article.card")][1];
     assert.match(text(b.querySelector(".busco")), /Busca: Desarrollo de software y soporte de TI/);
     assert.equal(b.querySelector(".chip.ex"), null, "sin frases no hay chips de excluir");
+    assert.match(text(b.querySelector(".rfilters")), /Prestación de servicios/, "el tipo de contrato se ve entre los filtros");
     const ids = [...b.querySelectorAll(".res .pid")].map((x) => x.textContent);
     assert.deepEqual(ids, ["CO1.REQ.ALTA.PRONTO", "CO1.REQ.ALTA.TARDE", "CO1.REQ.MEDIA.PRONTO"], "primero el nivel, luego el cierre");
     const first = b.querySelector(".res-item");
