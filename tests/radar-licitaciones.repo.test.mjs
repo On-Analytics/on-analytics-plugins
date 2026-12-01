@@ -45,3 +45,13 @@ test("el esquema documenta el perfil de la empresa", () => {
     assert.ok(esquema.includes("| `" + campo + "` |"), `falta el campo ${campo}`);
   }
 });
+
+test("el lector de procesos existe, tiene nombre y descripción, y no filtra por palabras", () => {
+  const agente = read("agents/lector-procesos.md");
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(agente);
+  assert.ok(fm, "el agente necesita frontmatter");
+  assert.match(fm[1], /^name: lector-procesos$/m);
+  assert.match(fm[1], /^description: .+/m);
+  assert.match(agente, /Nunca pases `frases_incluir`, `frases_excluir`, `texto` ni `tipo_contrato`/);
+  assert.match(read("skills/radar/SKILL.md"), /radar-licitaciones:lector-procesos/, "la skill radar lo nombra");
+});

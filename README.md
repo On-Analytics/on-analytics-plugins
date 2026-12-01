@@ -39,6 +39,7 @@ Contiene:
 | `skills/radar` | Crea, cambia, borra, lista y actualiza radares; responde qué hay nuevo. |
 | `skills/seguimiento` | Agrega o quita procesos y los actualiza. |
 | `skills/perfil` | Crea, muestra o cambia el perfil de la empresa (`perfil/empresa`). |
+| `agents/lector-procesos` | Subagente que lee una parte de los procesos abiertos y devuelve los que encajan. La skill `radar` reparte la lectura entre varios en Claude Code y Cowork; el chat no carga subagentes. |
 | `.mcp.json` | Conector SECOP-Analista (`https://secop-analista.onanalytics.co/mcp`). |
 
 ## Desarrollo
