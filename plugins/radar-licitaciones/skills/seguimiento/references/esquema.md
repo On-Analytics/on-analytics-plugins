@@ -28,7 +28,7 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `departamento` | texto o `null` | Valor exacto de `referencia_de_datos(tema="departamento")`. |
 | `modalidad` | texto o `null` | Valor exacto de `referencia_de_datos(tema="modalidad")`. |
 | `excluirModalidades` | lista de textos | Modalidades que se restan, cada una con el valor exacto de `referencia_de_datos(tema="modalidad")`. Puede ir vacía; un radar viejo puede no tenerla, y entonces vale como vacía. No se usa junto con `modalidad`: o se elige una o se quitan algunas. |
-| `tiposContrato` | lista de textos | Los tipos de contrato en los que se puede contratar lo que ofrece el usuario, cada uno con el valor exacto de `referencia_de_datos(tema="tipo_contrato")` («Prestación de servicios», «Consultoría», «Otro»…). Salen de la oferta, nunca del número de procesos. Vacía = todos. Un radar de antes puede tener `tipoContrato` (un solo texto): vale como una lista de uno. |
+| `tiposContrato` | lista de textos | Los tipos de contrato en los que se puede contratar lo que ofrece el usuario, cada uno con el valor exacto de `referencia_de_datos(tema="tipo_contrato")` («Prestación de servicios», «Consultoría», «Otro»…). Salen de la oferta, nunca del número de procesos. Vacía = todos. |
 | `vmin` | número entero o `null` | Presupuesto mínimo en pesos. |
 | `vmax` | número entero o `null` | Presupuesto máximo en pesos. |
 | `createdAt` | texto ISO | Al crear. No cambia al editar. |

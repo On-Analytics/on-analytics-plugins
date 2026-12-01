@@ -214,17 +214,3 @@ test("Radar leído por Claude sin coincidencias: lo dice sin parecer un error", 
     assert.match(text(b), /Ninguno de los procesos abiertos revisados encaja con lo que buscas/);
   } finally { close(); }
 });
-
-test("Radar de antes con un solo tipoContrato (texto): se sigue viendo", async () => {
-  const tweak = (cols) => {
-    cols.radars[1].data = { name: "Radar B", createdAt: "2026-01-02T00:00:00Z", busco: "Capacitación en IA",
-      tipoContrato: "Prestación de servicios", seen: [] };
-    cols.radarResults[1].data = { total: 0, revisados: 10, datosAl: "2026-01-01T08:00:00", items: [] };
-  };
-  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak });
-  try {
-    assert.deepEqual(errors, []);
-    const b = [...d.querySelectorAll("#radars article.card")][1];
-    assert.match(text(b.querySelector(".rfilters")), /Prestación de servicios/);
-  } finally { close(); }
-});

@@ -432,7 +432,7 @@ function radarCard(r){
   (Array.isArray(r.excluir)?r.excluir:[]).forEach(function(x){ chips.push(h("span",{class:"chip ex"},"sin "+x)); });
   if(r.departamento) chips.push(h("span",{class:"chip"},r.departamento));
   if(r.modalidad) chips.push(h("span",{class:"chip"},r.modalidad));
-  (Array.isArray(r.tiposContrato)?r.tiposContrato:(typeof r.tipoContrato==="string"?[r.tipoContrato]:[])).forEach(function(x){ if(typeof x==="string"&&x.trim()) chips.push(h("span",{class:"chip"},x.trim())); });
+  (Array.isArray(r.tiposContrato)?r.tiposContrato:[]).forEach(function(x){ if(typeof x==="string"&&x.trim()) chips.push(h("span",{class:"chip"},x.trim())); });
   (Array.isArray(r.excluirModalidades)?r.excluirModalidades:[]).forEach(function(x){ chips.push(h("span",{class:"chip ex"},"sin "+x)); });
   if(typeof r.vmin==="number") chips.push(h("span",{class:"chip"},"desde "+fmtMoney(r.vmin)));
   if(typeof r.vmax==="number") chips.push(h("span",{class:"chip"},"hasta "+fmtMoney(r.vmax)));
