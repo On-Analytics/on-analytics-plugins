@@ -165,3 +165,50 @@ test("Radar con tope: 100 procesos (50 + publicados desde la última vez), total
     assert.match(text(b.querySelector(".rsum")), /455 procesos abiertos/, "el total es el de la primera llamada, no los guardados");
   } finally { plegado.close(); }
 });
+
+test("Radar leído por Claude: busca, nivel y motivo, orden por nivel y luego cierre, relevantes de revisados", async () => {
+  const it = (id, extra) => Object.assign({ id, entidad: "ENT " + id, objeto: "OBJ " + id, valor: 5, modalidad: "Mínima cuantía",
+    url: "https://community.secop.gov.co/" + id, estado: "Publicado", fase: "Presentación de ofertas" }, extra);
+  const tweak = (cols) => {
+    cols.radars[1].data = { name: "Radar B", createdAt: "2026-01-02T00:00:00Z", busco: "Desarrollo de software y soporte de TI",
+      departamento: "Valle del Cauca", seen: [] };
+    cols.radarResults[1].data = { total: 3, revisados: 111, datosAl: "2026-01-01T08:00:00", items: [
+      it("CO1.REQ.MEDIA.PRONTO", { relevancia: "media", motivo: "Licencias con soporte", cierre: "2099-01-05" }),
+      it("CO1.REQ.ALTA.TARDE", { relevancia: "alta", motivo: "Mantenimiento de equipos de cómputo", cierre: "2099-03-01" }),
+      it("CO1.REQ.ALTA.PRONTO", { relevancia: "alta", motivo: "Soporte técnico", cierre: "2099-02-01" }),
+    ] };
+  };
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak });
+  try {
+    assert.deepEqual(errors, []);
+    const b = [...d.querySelectorAll("#radars article.card")][1];
+    assert.match(text(b.querySelector(".busco")), /Busca: Desarrollo de software y soporte de TI/);
+    assert.equal(b.querySelector(".chip.ex"), null, "sin frases no hay chips de excluir");
+    const ids = [...b.querySelectorAll(".res .pid")].map((x) => x.textContent);
+    assert.deepEqual(ids, ["CO1.REQ.ALTA.PRONTO", "CO1.REQ.ALTA.TARDE", "CO1.REQ.MEDIA.PRONTO"], "primero el nivel, luego el cierre");
+    const first = b.querySelector(".res-item");
+    assert.match(text(first.querySelector(".tier.alta")), /^Encaja$/);
+    assert.match(text(first.querySelector(".why")), /Por qué, según Claude: Soporte técnico/);
+    assert.match(text(b.querySelectorAll(".res-item")[2].querySelector(".tier.media")), /Encaja en parte/);
+    assert.match(text(b), /Claude leyó 111 procesos abiertos y guardó 3 que encajan/);
+  } finally { close(); }
+  const plegado = await render({ tab: "radar", open: { rB: false }, tweak });
+  try {
+    assert.deepEqual(plegado.errors, []);
+    const b = [...plegado.d.querySelectorAll("#radars article.card")][1];
+    assert.match(text(b.querySelector(".rsum")), /3 relevantes de 111 revisados/);
+  } finally { plegado.close(); }
+});
+
+test("Radar leído por Claude sin coincidencias: lo dice sin parecer un error", async () => {
+  const tweak = (cols) => {
+    cols.radars[1].data = { name: "Radar B", createdAt: "2026-01-02T00:00:00Z", busco: "Algo muy específico", seen: [] };
+    cols.radarResults[1].data = { total: 0, revisados: 90, datosAl: "2026-01-01T08:00:00", items: [] };
+  };
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak });
+  try {
+    assert.deepEqual(errors, []);
+    const b = [...d.querySelectorAll("#radars article.card")][1];
+    assert.match(text(b), /Ninguno de los procesos abiertos revisados encaja con lo que buscas/);
+  } finally { close(); }
+});

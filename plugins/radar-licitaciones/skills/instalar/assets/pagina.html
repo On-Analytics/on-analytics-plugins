@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.21">
+<meta name="radar-licitaciones-version" content="0.1.22">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos. The page only reads its db; Claude writes it from the chat. */
@@ -117,6 +117,12 @@ dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .fase.obs{background:var(--accent-soft);color:var(--accent)}
 .fase.oferta{background:var(--good-bg);color:var(--good)}
 .fase.manif{background:var(--new-bg);color:var(--new)}
+.tier{font-size:.75rem;font-weight:600;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.tier.alta{background:var(--good-bg);color:var(--good)} .tier.media{background:var(--info-bg);color:var(--info)}
+.why{margin:0;font-size:.88rem;color:var(--muted);overflow-wrap:anywhere}
+.why b{color:var(--ink);font-weight:600}
+.busco{margin:0;font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+.busco b{color:var(--ink);font-weight:600}
 
 .feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .feed li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -364,13 +370,25 @@ function faseChip(f){
   var cls=FASE_CLS[f.trim().toLowerCase()]||"";
   return h("span",{class:"fase"+cls,title:FASE_TIP[cls]},f.trim());
 }
+/* Claude's verdict on each process: alta = could bid, media = partly fits. Older radars have none. */
+var TIER={alta:{t:"Encaja",tip:"Claude leyó la descripción: podrías ofertar"},media:{t:"Encaja en parte",tip:"Claude leyó la descripción: encaja solo en parte"}};
+function tierOf(it){ var r=typeof it.relevancia==="string"?it.relevancia.trim().toLowerCase():""; return TIER[r]?r:""; }
+function tierChip(it){ var r=tierOf(it); return r?h("span",{class:"tier "+r,title:TIER[r].tip},TIER[r].t):null; }
+/* Tier first (alta, media, none), then nearest closing date, without a date last. */
+function byTier(a,b){
+  var o={alta:0,media:1,"":2}, d=o[tierOf(a)]-o[tierOf(b)]; if(d) return d;
+  if(!a.cierre||!b.cierre) return a.cierre?-1:b.cierre?1:0;
+  var ca=String(a.cierre), cb=String(b.cierre);
+  return ca<cb?-1:ca>cb?1:0;
+}
 function resultItem(it,seen,rid){
   var isNew=!seen.has(it.id), link=safeUrl(it.url), following=S.list.some(function(x){return x.id===it.id});
   return h("div",{class:"res-item"+(isNew?" new":"")},
     h("div",{class:"res-top"},
       h("span",{class:"ent"},it.entidad||"Entidad sin nombre"),
-      h("span",{style:"display:flex;gap:8px;flex-wrap:wrap"},isNew?h("span",{class:"badge-new"},"Nuevo"):null,faseChip(it.fase),closesChip(it.cierre))),
+      h("span",{style:"display:flex;gap:8px;flex-wrap:wrap"},isNew?h("span",{class:"badge-new"},"Nuevo"):null,tierChip(it),faseChip(it.fase),closesChip(it.cierre))),
     h("p",{class:"obj"},it.objeto||"Sin descripción"),
+    typeof it.motivo==="string"&&it.motivo.trim()?h("p",{class:"why"},h("b",null,"Por qué, según Claude: "),it.motivo.trim()):null,
     h("div",{class:"res-meta"},
       h("span",null,fmtMoney(it.valor)),
       it.modalidad?h("span",null,it.modalidad):null,
@@ -393,7 +411,9 @@ function setOpen(id,v){
 var SEEN_OPEN=new Set(); /* "Ya vistos" sections the viewer opened, kept across re-renders of this view */
 function radarSummary(res,items){
   if(!res) return "Aún no hay resultados.";
-  var total=typeof res.total==="number"?res.total:items.length, parts=[total===1?"1 proceso abierto":total+" procesos abiertos"];
+  var total=typeof res.total==="number"?res.total:items.length, parts=[];
+  if(typeof res.revisados==="number") parts.push((total===1?"1 relevante":total+" relevantes")+" de "+res.revisados+" revisados");
+  else parts.push(total===1?"1 proceso abierto":total+" procesos abiertos");
   var next=items.filter(function(x){ return daysTo(x.cierre)>=0; })
     .sort(function(a,b){ return String(a.cierre).localeCompare(String(b.cierre)); })[0];
   if(next) parts.push("próximo cierre "+fmtDay(next.cierre));
@@ -404,6 +424,7 @@ function radarCard(r){
   var all=res&&Array.isArray(res.items)?res.items.filter(function(x){return x&&x.id}):[];
   /* Closed since the last search: hidden until the next one, which no longer returns them. */
   var items=all.filter(function(x){ return !(daysTo(x.cierre)<0); }), nClosed=all.length-items.length;
+  items.sort(byTier);
   var fresh=items.filter(function(x){return !seen.has(x.id)}), old=items.filter(function(x){return seen.has(x.id)});
   var nNew=fresh.length;
   var card=h("article",{class:"card"}), chips=[];
@@ -421,12 +442,15 @@ function radarCard(r){
   card.append(h("div",{class:"rhead"},
     h("div",{class:"rtitle"},toggle,nNew?h("span",{class:"badge-new"},nNew===1?"1 nuevo":nNew+" nuevos"):null)));
   if(!open){ card.append(h("p",{class:"rsum"},radarSummary(res,items))); return card; }
+  if(typeof r.busco==="string"&&r.busco.trim()) card.append(h("p",{class:"busco"},h("b",null,"Busca: "),r.busco.trim()));
   card.append(h("div",{class:"rfilters"},chips));
   if(!res){
     card.append(h("p",{class:"pending"},"Aún no hay resultados. ",sayLine(SAY.radar)));
     return card;
   }
-  if(!items.length) card.append(h("p",{class:"pending"},"Ningún proceso abierto cumplía este radar en la última actualización."));
+  if(!items.length) card.append(h("p",{class:"pending"},typeof res.revisados==="number"
+    ?"Ninguno de los procesos abiertos revisados encaja con lo que buscas. Claude te avisará cuando aparezca uno."
+    :"Ningún proceso abierto cumplía este radar en la última actualización."));
   else {
     if(fresh.length){ var list=h("div",{class:"res"}); fresh.forEach(function(it){ list.append(resultItem(it,seen,r.id)); }); card.append(list); }
     else card.append(h("p",{class:"pending"},"Sin procesos nuevos desde la última vez."));
@@ -438,7 +462,9 @@ function radarCard(r){
       card.append(det0);
     }
   }
-  var foot="Datos al "+fmtDate(res.datosAl,true)+" · mostrando "+all.length+" de "+(typeof res.total==="number"?res.total:all.length);
+  var foot="Datos al "+fmtDate(res.datosAl,true)+" · "+(typeof res.revisados==="number"
+    ?"Claude leyó "+res.revisados+" procesos abiertos y guardó "+all.length+" que encajan"
+    :"mostrando "+all.length+" de "+(typeof res.total==="number"?res.total:all.length));
   if(nClosed) foot+=" · "+(nClosed===1?"1 cerró":nClosed+" cerraron")+" desde la última actualización (ocultos)";
   card.append(h("p",{class:"pending"},foot));
   if(Array.isArray(res.avisos)&&res.avisos.length){
@@ -453,7 +479,7 @@ function renderRadar(){
   $("#radar-count").textContent=S.radars.length?(S.radars.length+" de "+MAX_RADARS):"";
   if(!S.radars.length){
     box.append(h("div",{class:"empty"},h("b",null,"Aún no tienes radares."),
-      h("p",null,"Un radar es una búsqueda guardada de procesos abiertos, por ejemplo software en Santander. Claude te pregunta qué buscas, lo guarda aquí y lo actualiza cuando se lo pides."),
+      h("p",null,"Un radar es una búsqueda guardada de procesos abiertos, por ejemplo software en Santander. Claude lee cada proceso abierto, guarda aquí los que encajan con lo que ofreces y lo actualiza cuando se lo pides."),
       h("p",null,sayLine(SAY.crear,"Para empezar, dile a Claude: "))));
     return;
   }

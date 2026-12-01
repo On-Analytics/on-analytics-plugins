@@ -24,8 +24,7 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 |---|---|---|
 | `id` | texto | Igual al id del documento. |
 | `name` | texto | Máximo 60 caracteres. |
-| `incluir` | lista de textos | Frases del objeto del proceso, con sinónimos. Se suman con «o»: basta que aparezca una. Máximo 20. |
-| `excluir` | lista de textos | Frases que descartan un proceso. Puede ir vacía. |
+| `busco` | texto | Qué quiere encontrar el usuario y qué no, en sus palabras, en una o dos frases (máximo 300 caracteres). Con esto Claude juzga cada proceso. No es un filtro del servidor. |
 | `departamento` | texto o `null` | Valor exacto de `referencia_de_datos(tema="departamento")`. |
 | `modalidad` | texto o `null` | Valor exacto de `referencia_de_datos(tema="modalidad")`. |
 | `excluirModalidades` | lista de textos | Modalidades que se restan, cada una con el valor exacto de `referencia_de_datos(tema="modalidad")`. Puede ir vacía; un radar viejo puede no tenerla, y entonces vale como vacía. No se usa junto con `modalidad`: o se elige una o se quitan algunas. |
@@ -36,7 +35,9 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `lastRun` | texto ISO o `null` | Última vez que se corrió la búsqueda. `null` = nunca. |
 | `seen` | lista de textos | Ids de procesos ya mostrados. Máximo 500 (conserva los últimos). Solo Claude escribe este campo; la página no. |
 
-Un radar necesita `name` y al menos un criterio: una frase en `incluir`, un `departamento`, una `modalidad`, `vmin` o `vmax`.
+Un radar necesita `name`, `busco` y filtros (`departamento`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) con los que haya **200 procesos abiertos o menos**: Claude los lee todos. Casi siempre eso exige un `departamento`.
+
+**Radares viejos.** Antes un radar buscaba por frases: tenía `incluir` (frases que debían aparecer) y `excluir` (frases que lo descartaban), y no tenía `busco`. La página todavía los muestra. Claude los convierte en la siguiente actualización: arma `busco`, borra `incluir` y `excluir`, y lee todo de nuevo.
 
 ### `radarResults/<id>` — los resultados de la última búsqueda de un radar
 
@@ -44,8 +45,9 @@ Mismo `<id>` que el radar. Se reemplaza entero en cada búsqueda (`set`).
 
 | Campo | Tipo | De dónde sale (respuesta de `procesos_abiertos`) |
 |---|---|---|
-| `items` | lista | Uno por cada elemento de `procesos`, en el mismo orden (vienen por cierre más cercano). Si hubo segunda llamada (ver abajo), las dos listas unidas sin repetir ids y ordenadas por `cierre`, sin cierre al final: máximo 100. |
-| `total` | número | `total_disponible` de la primera llamada. |
+| `items` | lista | Solo los procesos que Claude juzgó `alta` o `media` al leer su descripción. Ordenados por nivel (`alta` primero) y luego por `cierre`, sin cierre al final. Máximo 200. |
+| `total` | número | Cuántos hay en `items`. |
+| `revisados` | número | Cuántos procesos abiertos pasan los filtros del radar: `total_disponible` de `procesos_abiertos` con `limite: 1`. Claude los leyó todos. Un resultado viejo puede no tenerlo. |
 | `datosAl` | texto | `datos_al`, convertido como arriba. |
 | `fetchedAt` | texto ISO | Ahora. |
 | `avisos` | lista de textos | Las primeras 6 `advertencias`, cada una de máximo 400 caracteres. |
@@ -65,6 +67,8 @@ Cada elemento de `items`:
 | `url` | `url` |
 | `estado` | `estado` |
 | `fase` | `fase`, la normalizada: `Presentación de observaciones`, `Manifestación de interés o precalificación`, `Presentación de ofertas` u `Otra etapa`. No guardes `fase_original`. |
+| `relevancia` | El juicio de Claude: `alta` (podría ofertar) o `media` (encaja en parte). Los `baja` no se guardan. |
+| `motivo` | Una frase de Claude, máximo 200 caracteres, de por qué encaja. La página la muestra como de Claude. |
 
 Campos vacíos van como `null`. En `fase`, un valor de relleno como `No Definido` también va como `null`.
 
@@ -75,27 +79,25 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 - Al **crear** un radar, `seen` = `[]`: todo lo que trae la primera búsqueda sale como nuevo, porque el usuario aún no lo ha visto. Mostrarlo en el chat no lo marca como visto.
 - En cada búsqueda siguiente, agrega a `seen` los ids de los `items` anteriores: un proceso es nuevo durante una sola actualización y pasa a visto en la siguiente.
 - El usuario también puede pedirle a Claude que los marque como vistos antes. La página no tiene botón para eso.
-- Al **editar** los filtros de un radar, **conserva** `seen`, agrégale los ids de los `items` anteriores y corre la búsqueda. Lo que entre por los criterios nuevos sale como nuevo.
-- Un proceso **volvió a abrirse** si su `id` estaba en `seen` antes de esta búsqueda pero no estaba en los `items` anteriores de `radarResults/<id>`. No es nuevo, pero se le avisa al usuario aparte.
-- La página oculta los procesos cuyo `cierre` ya pasó, hasta la siguiente búsqueda, que ya no los trae.
+- Al **editar** un radar, **conserva** `seen`, agrégale los ids de los `items` anteriores y vuelve a leer todo. Lo que entre por los criterios nuevos sale como nuevo.
+- La página oculta los procesos cuyo `cierre` ya pasó, hasta la siguiente actualización, que los quita (o los conserva con su nuevo cierre si la entidad amplió el plazo).
 
 ### Argumentos de `procesos_abiertos` para un radar
 
 | Campo del radar | Argumento |
 |---|---|
-| `incluir` (si no está vacía) | `frases_incluir` |
-| `excluir` (si no está vacía) | `frases_excluir` |
 | `departamento` | `departamento` |
 | `modalidad` | `modalidad` |
 | `excluirModalidades` (si no está vacía) | `excluir_modalidades` |
 | `vmin` | `valor_minimo` |
 | `vmax` | `valor_maximo` |
-| siempre | `limite: 50` |
-| siempre | `incluir_descripcion: true` (trae `descripcion`, el objeto completo; sin esto, `objeto` llega cortado en 200 caracteres) |
+| para contar | `limite: 1` (cuenta con `total_disponible`) |
+| para leer | `limite: 50` e `incluir_descripcion: true` (trae `descripcion`, el objeto completo; sin esto, `objeto` llega cortado en 200 caracteres) |
+| por cortes, o lo nuevo | `desde` y `hasta`, fechas de publicación `AAAA-MM-DD` |
 
-No pases argumentos vacíos o `null`.
+No pases argumentos vacíos o `null`. **Nunca** `frases_incluir`, `frases_excluir` ni `texto`: un radar no filtra por palabras.
 
-**Segunda llamada, solo al actualizar.** Si `total_disponible` es mayor que los devueltos y hay resultados anteriores, repite la llamada con los mismos argumentos más `desde` = la fecha (`AAAA-MM-DD`) del `datosAl` anterior. Trae lo publicado desde la última actualización, que por cerrar más tarde queda fuera de los primeros 50. Una sola vez por radar y actualización.
+**Lectura por cortes.** El servidor ordena por cierre y corta en 50, sin páginas. Para leer más de 50, se pide por fechas de publicación: cortes de los últimos 90 días (lo que cubre el servidor por defecto), cada uno con 50 o menos, unidos sin repetir ids.
 
 ## Perfil de la empresa
 
