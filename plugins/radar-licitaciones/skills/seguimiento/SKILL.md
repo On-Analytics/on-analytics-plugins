@@ -39,6 +39,7 @@ Lee `references/esquema.md` antes de escribir. Tiene los campos exactos.
    | Campo | Sale de |
    |---|---|
    | `entidad` | `entidad` |
+   | `departamento` | `departamento_entidad` |
    | `objeto` | `descripci_n_del_procedimiento` (el texto completo); si viene vacío o es relleno, `nombre_del_procedimiento` |
    | `modalidad` | `modalidad_de_contratacion` |
    | `estado` | `estado_del_procedimiento` |

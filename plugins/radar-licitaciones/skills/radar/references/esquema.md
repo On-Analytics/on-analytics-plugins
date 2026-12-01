@@ -25,10 +25,9 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `id` | texto | Igual al id del documento. |
 | `name` | texto | Máximo 60 caracteres. |
 | `busco` | texto | Qué quiere encontrar el usuario y qué no, en sus palabras, en una o dos frases (máximo 300 caracteres). Con esto Claude juzga cada proceso. No es un filtro del servidor. |
-| `departamento` | texto o `null` | Valor exacto de `referencia_de_datos(tema="departamento")`. |
+| `departamentos` | lista de textos | Uno o varios departamentos, cada uno con el valor exacto de `referencia_de_datos(tema="departamento")`. Vacía = todo el país. |
 | `modalidad` | texto o `null` | Valor exacto de `referencia_de_datos(tema="modalidad")`. |
 | `excluirModalidades` | lista de textos | Modalidades que se restan, cada una con el valor exacto de `referencia_de_datos(tema="modalidad")`. Puede ir vacía; un radar viejo puede no tenerla, y entonces vale como vacía. No se usa junto con `modalidad`: o se elige una o se quitan algunas. |
-| `tiposContrato` | lista de textos | Los tipos de contrato en los que se puede contratar lo que ofrece el usuario, cada uno con el valor exacto de `referencia_de_datos(tema="tipo_contrato")` («Prestación de servicios», «Consultoría», «Otro»…). Salen de la oferta, nunca del número de procesos. Vacía = todos. |
 | `vmin` | número entero o `null` | Presupuesto mínimo en pesos. |
 | `vmax` | número entero o `null` | Presupuesto máximo en pesos. |
 | `createdAt` | texto ISO | Al crear. No cambia al editar. |
@@ -36,7 +35,7 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `lastRun` | texto ISO o `null` | Última vez que se corrió la búsqueda. `null` = nunca. |
 | `seen` | lista de textos | Ids de procesos ya mostrados. Máximo 500 (conserva los últimos). Solo Claude escribe este campo; la página no. |
 
-Un radar necesita `name` y `busco`. Los filtros (`departamento`, `tiposContrato`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) son opcionales: sin `departamento`, cubre todo el país. Claude lee hasta **600 procesos abiertos** por radar, sumando sus tipos de contrato. Si pasan de 600, lee los 600 publicados más recientemente. Los tipos de contrato no se usan para recortar.
+Un radar necesita `name` y `busco`. Los filtros (`departamentos`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) son opcionales: sin `departamentos`, cubre todo el país. Claude lee hasta **600 procesos abiertos** por radar, sumando sus departamentos. Si pasan de 600, lee los 600 publicados más recientemente.
 
 **Radares viejos.** Antes un radar buscaba por frases: tenía `incluir` (frases que debían aparecer) y `excluir` (frases que lo descartaban), y no tenía `busco`. La página todavía los muestra. Claude los convierte en la siguiente actualización: arma `busco`, borra `incluir` y `excluir`, y lee todo de nuevo.
 
@@ -87,17 +86,16 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 
 | Campo del radar | Argumento |
 |---|---|
-| `departamento` | `departamento` |
+| cada uno de `departamentos` | `departamento`, una llamada por departamento (el servidor acepta uno solo) |
 | `modalidad` | `modalidad` |
 | `excluirModalidades` (si no está vacía) | `excluir_modalidades` |
-| cada uno de `tiposContrato` | `tipo_contrato`, una llamada por tipo (el servidor acepta uno solo) |
 | `vmin` | `valor_minimo` |
 | `vmax` | `valor_maximo` |
 | para contar | `limite: 1` (cuenta con `total_disponible`) |
 | para leer | `limite: 50` e `incluir_descripcion: true` (trae `descripcion`, el objeto completo; sin esto, `objeto` llega cortado en 200 caracteres) |
 | por cortes, o lo nuevo | `desde` y `hasta`, fechas de publicación `AAAA-MM-DD` |
 
-No pases argumentos vacíos o `null`. **Nunca** `frases_incluir`, `frases_excluir` ni `texto`: un radar no filtra por palabras.
+No pases argumentos vacíos o `null`. **Nunca** `frases_incluir`, `frases_excluir`, `texto` ni `tipo_contrato`: un radar no filtra por palabras ni por tipo de contrato.
 
 **Lectura por cortes.** El servidor ordena por cierre y corta en 50, sin páginas. Para leer más de 50, se pide por fechas de publicación: cortes de los últimos 90 días (lo que cubre el servidor por defecto), cada uno con 50 o menos, unidos sin repetir ids. Máximo 16 llamadas (600 procesos).
 
@@ -142,7 +140,7 @@ La página también escribe este documento (botones «Seguir», «Seguir proceso
 
 ### `processes/<id>` — estado actual de cada proceso seguido
 
-Campos: `id`, `entidad`, `objeto`, `modalidad`, `estado`, `apertura`, `fase`, `valor` (entero), `fecha_cierre`, `fecha_apertura_ofertas`, `fecha_adjudicacion`, `adjudicado`, `proveedor`, `proponentes` (entero), `url`, `asOf`, `updatedAt`, `events` (los últimos 10 eventos del historial).
+Campos: `id`, `entidad`, `departamento`, `objeto`, `modalidad`, `estado`, `apertura`, `fase`, `valor` (entero), `fecha_cierre`, `fecha_apertura_ofertas`, `fecha_adjudicacion`, `adjudicado`, `proveedor`, `proponentes` (entero), `url`, `asOf`, `updatedAt`, `events` (los últimos 10 eventos del historial).
 
 Si el proceso no aparece en los datos: `{id, notFound: true, asOf, updatedAt, events: []}`.
 

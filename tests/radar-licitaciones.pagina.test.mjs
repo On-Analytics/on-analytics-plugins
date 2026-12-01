@@ -19,7 +19,7 @@ function fixture() {
       { id: "CO1.REQ.BORRADO", addedAt: "2026-01-02T00:00:00Z", radar: "rBorrado" },
     ] },
     "meta/status": { asOf: "2026-01-01T08:00:00", lastRun: "2026-01-03T00:00:00Z" },
-    "processes/CO1.REQ.CON.ESTADO": { id: "CO1.REQ.CON.ESTADO", entidad: "ENTIDAD A", objeto: "OBJETO A", estado: "Publicado",
+    "processes/CO1.REQ.CON.ESTADO": { id: "CO1.REQ.CON.ESTADO", entidad: "ENTIDAD A", departamento: "Santander", objeto: "OBJETO A", estado: "Publicado",
       fase: "Presentación de observaciones", valor: 1000, fecha_cierre: FUTURE + "T11:00:00", modalidad: "Licitación pública",
       url: "https://community.secop.gov.co/a", asOf: "2026-01-01T08:00:00",
       events: [{ at: "2026-01-02T12:00:00Z", campo: "estado", de: "Borrador", a: "Publicado", texto: "Estado: Borrador → Publicado" }] },
@@ -39,7 +39,7 @@ function fixture() {
         item("CO1.REQ.NUEVO", { fase: "Manifestación de interés o precalificación" }),
         item("CO1.REQ.CERRADO", { cierre: PAST }),
       ] } },
-      { id: "rB", data: { total: 1, datosAl: "2026-01-01T08:00:00", items: [item("CO1.REQ.SOLO.RADAR", { entidad: "ENTIDAD SOLO RADAR" })] } },
+      { id: "rB", data: { total: 1, datosAl: "2026-01-01T08:00:00", items: [item("CO1.REQ.SOLO.RADAR", { entidad: "ENTIDAD SOLO RADAR", departamento: "Boyacá" })] } },
     ],
   };
   return { docs, cols };
@@ -112,6 +112,8 @@ test("Mis procesos: grupos por radar, a mano y borrados; datos del radar sin est
     const soloRadar = text(groups[1].querySelector("article.card"));
     assert.match(soloRadar, /ENTIDAD SOLO RADAR/, "sin estado propio, muestra los datos del radar");
     assert.match(soloRadar, /Datos del radar/);
+    assert.match(soloRadar, /Departamento\s*Boyacá/, "sin estado propio, el departamento sale del radar");
+    assert.match(text(groups[0].querySelector("article.card")), /Departamento\s*Santander/, "con estado propio, su departamento");
     assert.match(text(groups[0]), /1 cambio nuevo/);
     assert.ok(groups[0].querySelector(".fase.obs"));
     assert.doesNotMatch(text(d.querySelector("#app")), /No se pudo mostrar/, "ninguna tarjeta falló");
@@ -171,11 +173,11 @@ test("Radar leído por Claude: busca, nivel y motivo, orden por nivel y luego ci
     url: "https://community.secop.gov.co/" + id, estado: "Publicado", fase: "Presentación de ofertas" }, extra);
   const tweak = (cols) => {
     cols.radars[1].data = { name: "Radar B", createdAt: "2026-01-02T00:00:00Z", busco: "Desarrollo de software y soporte de TI",
-      departamento: "Valle del Cauca", tiposContrato: ["Prestación de servicios", "Consultoría"], seen: [] };
+      departamentos: ["Valle del Cauca", "Cauca"], seen: [] };
     cols.radarResults[1].data = { total: 3, revisados: 111, datosAl: "2026-01-01T08:00:00", items: [
       it("CO1.REQ.MEDIA.PRONTO", { relevancia: "media", motivo: "Licencias con soporte", cierre: "2099-01-05" }),
       it("CO1.REQ.ALTA.TARDE", { relevancia: "alta", motivo: "Mantenimiento de equipos de cómputo", cierre: "2099-03-01" }),
-      it("CO1.REQ.ALTA.PRONTO", { relevancia: "alta", motivo: "Soporte técnico", cierre: "2099-02-01" }),
+      it("CO1.REQ.ALTA.PRONTO", { relevancia: "alta", motivo: "Soporte técnico", cierre: "2099-02-01", departamento: "Cauca" }),
     ] };
   };
   const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak });
@@ -184,13 +186,14 @@ test("Radar leído por Claude: busca, nivel y motivo, orden por nivel y luego ci
     const b = [...d.querySelectorAll("#radars article.card")][1];
     assert.match(text(b.querySelector(".busco")), /Busca: Desarrollo de software y soporte de TI/);
     assert.equal(b.querySelector(".chip.ex"), null, "sin frases no hay chips de excluir");
-    assert.match(text(b.querySelector(".rfilters")), /Prestación de servicios/, "los tipos de contrato se ven entre los filtros");
-    assert.match(text(b.querySelector(".rfilters")), /Consultoría/, "todos los tipos, no solo el primero");
+    assert.match(text(b.querySelector(".rfilters")), /Valle del Cauca/, "los departamentos se ven entre los filtros");
+    assert.equal(b.querySelectorAll(".rfilters .chip").length, 2, "un chip por departamento");
     const ids = [...b.querySelectorAll(".res .pid")].map((x) => x.textContent);
     assert.deepEqual(ids, ["CO1.REQ.ALTA.PRONTO", "CO1.REQ.ALTA.TARDE", "CO1.REQ.MEDIA.PRONTO"], "primero el nivel, luego el cierre");
     const first = b.querySelector(".res-item");
     assert.match(text(first.querySelector(".tier.alta")), /^Encaja$/);
     assert.match(text(first.querySelector(".why")), /Por qué, según Claude: Soporte técnico/);
+    assert.match(text(first.querySelector(".res-meta")), /Cauca/, "cada proceso muestra su departamento");
     assert.match(text(b.querySelectorAll(".res-item")[2].querySelector(".tier.media")), /Encaja en parte/);
     assert.match(text(b), /Claude leyó 111 procesos abiertos y guardó 3 que encajan/);
   } finally { close(); }
