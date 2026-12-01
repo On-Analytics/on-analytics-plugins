@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.25">
+<meta name="radar-licitaciones-version" content="0.1.26">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos. The page only reads its db; Claude writes it from the chat. */
@@ -432,7 +432,6 @@ function radarCard(r){
   (Array.isArray(r.excluir)?r.excluir:[]).forEach(function(x){ chips.push(h("span",{class:"chip ex"},"sin "+x)); });
   if(r.departamento) chips.push(h("span",{class:"chip"},r.departamento));
   if(r.modalidad) chips.push(h("span",{class:"chip"},r.modalidad));
-  (Array.isArray(r.tiposContrato)?r.tiposContrato:[]).forEach(function(x){ if(typeof x==="string"&&x.trim()) chips.push(h("span",{class:"chip"},x.trim())); });
   (Array.isArray(r.excluirModalidades)?r.excluirModalidades:[]).forEach(function(x){ chips.push(h("span",{class:"chip ex"},"sin "+x)); });
   if(typeof r.vmin==="number") chips.push(h("span",{class:"chip"},"desde "+fmtMoney(r.vmin)));
   if(typeof r.vmax==="number") chips.push(h("span",{class:"chip"},"hasta "+fmtMoney(r.vmax)));

@@ -30,7 +30,7 @@ test("las copias de esquema.md son idénticas", () => {
 
 test("el esquema documenta el radar que lee: busco, nivel, motivo y revisados, sin frases", () => {
   const esquema = read("skills/radar/references/esquema.md");
-  for (const campo of ["busco", "tiposContrato", "relevancia", "motivo", "revisados"]) {
+  for (const campo of ["busco", "relevancia", "motivo", "revisados"]) {
     assert.ok(esquema.includes("| `" + campo + "` |"), `falta el campo ${campo}`);
   }
   for (const viejo of ["frases_incluir", "frases_excluir"]) {
