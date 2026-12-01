@@ -28,7 +28,7 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `departamento` | texto o `null` | Valor exacto de `referencia_de_datos(tema="departamento")`. |
 | `modalidad` | texto o `null` | Valor exacto de `referencia_de_datos(tema="modalidad")`. |
 | `excluirModalidades` | lista de textos | Modalidades que se restan, cada una con el valor exacto de `referencia_de_datos(tema="modalidad")`. Puede ir vacía; un radar viejo puede no tenerla, y entonces vale como vacía. No se usa junto con `modalidad`: o se elige una o se quitan algunas. |
-| `tipoContrato` | texto o `null` | Valor exacto de `referencia_de_datos(tema="tipo_contrato")`, por ejemplo «Prestación de servicios». Uno solo. Un radar viejo puede no tenerlo, y entonces vale como `null`. |
+| `tiposContrato` | lista de textos | Los tipos de contrato en los que se puede contratar lo que ofrece el usuario, cada uno con el valor exacto de `referencia_de_datos(tema="tipo_contrato")` («Prestación de servicios», «Consultoría», «Otro»…). Salen de la oferta, nunca del número de procesos. Vacía = todos. Un radar de antes puede tener `tipoContrato` (un solo texto): vale como una lista de uno. |
 | `vmin` | número entero o `null` | Presupuesto mínimo en pesos. |
 | `vmax` | número entero o `null` | Presupuesto máximo en pesos. |
 | `createdAt` | texto ISO | Al crear. No cambia al editar. |
@@ -36,7 +36,7 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `lastRun` | texto ISO o `null` | Última vez que se corrió la búsqueda. `null` = nunca. |
 | `seen` | lista de textos | Ids de procesos ya mostrados. Máximo 500 (conserva los últimos). Solo Claude escribe este campo; la página no. |
 
-Un radar necesita `name` y `busco`. Los filtros (`departamento`, `tipoContrato`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) son opcionales: sin `departamento`, cubre todo el país. Claude lee hasta **600 procesos abiertos** por radar. Si los filtros dejan más, Claude recorta solo: primero pone el `tipoContrato` que corresponde a lo que ofrece el usuario y, si aún pasan de 600, lee los 600 publicados más recientemente.
+Un radar necesita `name` y `busco`. Los filtros (`departamento`, `tiposContrato`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) son opcionales: sin `departamento`, cubre todo el país. Claude lee hasta **600 procesos abiertos** por radar, sumando sus tipos de contrato. Si pasan de 600, lee los 600 publicados más recientemente. Los tipos de contrato no se usan para recortar.
 
 **Radares viejos.** Antes un radar buscaba por frases: tenía `incluir` (frases que debían aparecer) y `excluir` (frases que lo descartaban), y no tenía `busco`. La página todavía los muestra. Claude los convierte en la siguiente actualización: arma `busco`, borra `incluir` y `excluir`, y lee todo de nuevo.
 
@@ -90,7 +90,7 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 | `departamento` | `departamento` |
 | `modalidad` | `modalidad` |
 | `excluirModalidades` (si no está vacía) | `excluir_modalidades` |
-| `tipoContrato` | `tipo_contrato` |
+| cada uno de `tiposContrato` | `tipo_contrato`, una llamada por tipo (el servidor acepta uno solo) |
 | `vmin` | `valor_minimo` |
 | `vmax` | `valor_maximo` |
 | para contar | `limite: 1` (cuenta con `total_disponible`) |
