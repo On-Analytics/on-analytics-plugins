@@ -25,7 +25,7 @@ Luego instala el plugin que quieras de la lista.
 
 Contratación pública de Colombia (SECOP). Una página privada, «Radar de Licitaciones», en la cuenta de cada usuario, que Claude crea y actualiza desde el chat:
 
-- **Radar:** búsquedas guardadas de procesos abiertos (hasta 5). Claude las crea conversando, las actualiza y dice qué procesos son nuevos.
+- **Radar:** búsquedas guardadas de procesos abiertos (hasta 5), una por departamento. Claude lee la descripción de cada proceso abierto, guarda los que encajan con lo que ofrece el usuario (con el porqué) y en cada actualización dice cuáles son nuevos.
 - **Mis procesos:** procesos concretos que el usuario sigue. Claude los actualiza y dice qué cambió.
 - **Perfil de la empresa:** qué ofrece, dónde trabaja, tamaño de contratos, experiencia y certificaciones. Claude lo arma con lo que dice el usuario o con sus contratos en SECOP (por NIT) y lo usa para crear radares y ordenar resultados.
 
