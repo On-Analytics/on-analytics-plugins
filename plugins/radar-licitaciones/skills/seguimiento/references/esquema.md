@@ -25,7 +25,7 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `id` | texto | Igual al id del documento. |
 | `name` | texto | Máximo 60 caracteres. |
 | `busco` | texto | Qué quiere encontrar el usuario y qué no, en sus palabras, en una o dos frases (máximo 300 caracteres). Con esto Claude juzga cada proceso. No es un filtro del servidor. |
-| `departamento` | texto o `null` | Valor exacto de `referencia_de_datos(tema="departamento")`. |
+| `departamentos` | lista de textos | Uno o varios departamentos, cada uno con el valor exacto de `referencia_de_datos(tema="departamento")`. Vacía = todo el país. |
 | `modalidad` | texto o `null` | Valor exacto de `referencia_de_datos(tema="modalidad")`. |
 | `excluirModalidades` | lista de textos | Modalidades que se restan, cada una con el valor exacto de `referencia_de_datos(tema="modalidad")`. Puede ir vacía; un radar viejo puede no tenerla, y entonces vale como vacía. No se usa junto con `modalidad`: o se elige una o se quitan algunas. |
 | `vmin` | número entero o `null` | Presupuesto mínimo en pesos. |
@@ -35,7 +35,7 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `lastRun` | texto ISO o `null` | Última vez que se corrió la búsqueda. `null` = nunca. |
 | `seen` | lista de textos | Ids de procesos ya mostrados. Máximo 500 (conserva los últimos). Solo Claude escribe este campo; la página no. |
 
-Un radar necesita `name` y `busco`. Los filtros (`departamento`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) son opcionales: sin `departamento`, cubre todo el país. Claude lee hasta **600 procesos abiertos** por radar. Si pasan de 600, lee los 600 publicados más recientemente.
+Un radar necesita `name` y `busco`. Los filtros (`departamentos`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) son opcionales: sin `departamentos`, cubre todo el país. Claude lee hasta **600 procesos abiertos** por radar, sumando sus departamentos. Si pasan de 600, lee los 600 publicados más recientemente.
 
 **Radares viejos.** Antes un radar buscaba por frases: tenía `incluir` (frases que debían aparecer) y `excluir` (frases que lo descartaban), y no tenía `busco`. La página todavía los muestra. Claude los convierte en la siguiente actualización: arma `busco`, borra `incluir` y `excluir`, y lee todo de nuevo.
 
@@ -86,7 +86,7 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 
 | Campo del radar | Argumento |
 |---|---|
-| `departamento` | `departamento` |
+| cada uno de `departamentos` | `departamento`, una llamada por departamento (el servidor acepta uno solo) |
 | `modalidad` | `modalidad` |
 | `excluirModalidades` (si no está vacía) | `excluir_modalidades` |
 | `vmin` | `valor_minimo` |
@@ -140,7 +140,7 @@ La página también escribe este documento (botones «Seguir», «Seguir proceso
 
 ### `processes/<id>` — estado actual de cada proceso seguido
 
-Campos: `id`, `entidad`, `objeto`, `modalidad`, `estado`, `apertura`, `fase`, `valor` (entero), `fecha_cierre`, `fecha_apertura_ofertas`, `fecha_adjudicacion`, `adjudicado`, `proveedor`, `proponentes` (entero), `url`, `asOf`, `updatedAt`, `events` (los últimos 10 eventos del historial).
+Campos: `id`, `entidad`, `departamento`, `objeto`, `modalidad`, `estado`, `apertura`, `fase`, `valor` (entero), `fecha_cierre`, `fecha_apertura_ofertas`, `fecha_adjudicacion`, `adjudicado`, `proveedor`, `proponentes` (entero), `url`, `asOf`, `updatedAt`, `events` (los últimos 10 eventos del historial).
 
 Si el proceso no aparece en los datos: `{id, notFound: true, asOf, updatedAt, events: []}`.
 

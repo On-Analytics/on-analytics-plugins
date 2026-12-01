@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.26">
+<meta name="radar-licitaciones-version" content="0.1.27">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos. The page only reads its db; Claude writes it from the chat. */
@@ -430,7 +430,7 @@ function radarCard(r){
   var card=h("article",{class:"card"}), chips=[];
   (Array.isArray(r.incluir)?r.incluir:[]).forEach(function(x){ chips.push(h("span",{class:"chip"},x)); });
   (Array.isArray(r.excluir)?r.excluir:[]).forEach(function(x){ chips.push(h("span",{class:"chip ex"},"sin "+x)); });
-  if(r.departamento) chips.push(h("span",{class:"chip"},r.departamento));
+  (Array.isArray(r.departamentos)?r.departamentos:[]).forEach(function(x){ if(typeof x==="string"&&x.trim()) chips.push(h("span",{class:"chip"},x.trim())); });
   if(r.modalidad) chips.push(h("span",{class:"chip"},r.modalidad));
   (Array.isArray(r.excluirModalidades)?r.excluirModalidades:[]).forEach(function(x){ chips.push(h("span",{class:"chip ex"},"sin "+x)); });
   if(typeof r.vmin==="number") chips.push(h("span",{class:"chip"},"desde "+fmtMoney(r.vmin)));
@@ -577,7 +577,8 @@ function watchCard(it,n){
       card.append(h("dl",null,
         h("div",null,h("dt",null,"Valor"),h("dd",null,fmtMoney(rv.valor))),
         h("div",null,h("dt",null,"Cierre"),h("dd",null,fmtDay(rv.cierre))),
-        h("div",null,h("dt",null,"Modalidad"),h("dd",null,rv.modalidad||"—"))));
+        h("div",null,h("dt",null,"Modalidad"),h("dd",null,rv.modalidad||"—")),
+        h("div",null,h("dt",null,"Departamento"),h("dd",null,rv.departamento||"—"))));
       card.append(h("p",{class:"pending"},"Datos del radar"+(ri.datosAl?" al "+fmtDate(ri.datosAl):"")+". Para seguirlo de cerca, ",sayLine(SAY.watch,"dile a Claude: ")));
     } else if(!p){
       card.append(h("p",{class:"pending"},"Aún no hay datos de este proceso. ",sayLine(SAY.watch)));
@@ -589,7 +590,8 @@ function watchCard(it,n){
       card.append(h("dl",null,
         h("div",null,h("dt",null,"Valor"),h("dd",null,fmtMoney(p.valor))),
         h("div",null,h("dt",null,"Cierre"),h("dd",null,fmtDate(p.fecha_cierre))),
-        h("div",null,h("dt",null,"Modalidad"),h("dd",null,p.modalidad||"—"))));
+        h("div",null,h("dt",null,"Modalidad"),h("dd",null,p.modalidad||"—")),
+        h("div",null,h("dt",null,"Departamento"),h("dd",null,p.departamento||"—"))));
     }
     var link=(p&&safeUrl(p.url))||(rv&&safeUrl(rv.url));
     card.append(h("div",{class:"card-foot"},
