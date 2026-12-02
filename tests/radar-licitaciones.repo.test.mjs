@@ -55,3 +55,17 @@ test("el lector de procesos existe, tiene nombre y descripción, y no filtra por
   assert.match(agente, /Nunca pases `frases_incluir`, `frases_excluir`, `texto` ni `tipo_contrato`/);
   assert.match(read("skills/radar/SKILL.md"), /radar-licitaciones:lector-procesos/, "la skill radar lo nombra");
 });
+
+test("la lectura va por páginas con desplazamiento, no por cortes de fecha", () => {
+  const skill = read("skills/radar/SKILL.md");
+  const agente = read("agents/lector-procesos.md");
+  const esquema = read("skills/radar/references/esquema.md");
+  for (const [nombre, texto] of [["SKILL.md", skill], ["lector-procesos.md", agente], ["esquema.md", esquema]]) {
+    assert.match(texto, /`desplazamiento/, `${nombre} debe leer con desplazamiento`);
+    assert.doesNotMatch(texto, /[Ll]ectura por cortes|rango de fechas de publicación/, `${nombre} aún parte por fechas`);
+  }
+  assert.match(skill, /`solo_resumen: true`/, "la skill cuenta con solo_resumen");
+  assert.match(skill, /run_in_background: false/, "los lectores se lanzan sin segundo plano");
+  assert.match(skill, /\*\*tope es 150\*\*/, "tope de 150 leyendo solo");
+  assert.match(skill, /\*\*tope es 3\.000\*\*/, "tope de 3.000 con lectores");
+});

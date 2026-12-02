@@ -22,10 +22,11 @@ Lee `references/esquema.md` antes de escribir. Tiene los campos exactos y qué e
 **Preguntas al principio, una vez. Después, lees y reportas.** El usuario quiere saber a qué puede licitar, no cómo funciona la búsqueda ni qué decisiones tomaste.
 
 - **Al principio**, una sola pregunta corta con lo que falte (ver «Crear un radar», paso 2). Si el perfil o lo que ya dijo responde, no preguntes.
-- **Después de esa respuesta, no vuelvas a preguntar ni a proponer nada antes de reportar.** Si algo no está claro, decide tú con lo que sabes y sigue. Si hay demasiados procesos, recorta tú como dice «Leer los procesos abiertos» y dilo en la línea de cobertura.
-- **No narres:** ni mensajes de avance («estoy leyendo…», «después hago…»), ni las llamadas, ni los cortes por fecha.
-- **No expliques el sistema:** ni cuántos procesos hay en el país, ni topes, ni cortes, ni lo que la búsqueda no cubre.
-- **No ofrezcas otras búsquedas** al final: ni por palabras clave (nunca, ni «exploratoria»), ni por fechas, ni otros cortes. El usuario pide cambios si los quiere.
+- **Después de esa respuesta, no vuelvas a preguntar ni a proponer nada antes de reportar.** Si algo no está claro, decide tú con lo que sabes y sigue. La única excepción es la de «Todo el país, leyendo tú», en «Crear un radar». Si hay demasiados procesos, recorta tú como dice «Leer los procesos abiertos» y dilo en la línea de cobertura.
+- **Un solo mensaje, al final.** No respondas mientras lees ni mientras haya lectores trabajando. El usuario recibe el reporte completo, una vez.
+- **No narres:** ni mensajes de avance («estoy leyendo…», «terminó la primera lectura…»), ni las llamadas, ni las páginas, ni los lectores.
+- **No expliques el sistema:** ni cuántos procesos hay en el país, ni topes, ni lectores, ni páginas, ni lo que la búsqueda no cubre.
+- **No ofrezcas otras búsquedas** al final: ni por palabras clave (nunca, ni «exploratoria»), ni por fechas, ni leer más, ni completar lo que faltó. El usuario pide cambios si los quiere.
 - **No muestres lo que no encaja:** ni los descartados, ni los «casi», ni de qué se trata el resto de lo abierto.
 - **A quien aún no tiene radares** no le nombres radar, página ni perfil hasta que acepte guardar: él pidió licitaciones.
 
@@ -43,7 +44,7 @@ Una búsqueda es un radar sin guardar: misma lectura, sin tocar la página.
 
 1. Haz los pasos 2 y 3 de «Crear un radar»: la pregunta inicial si hace falta, y después lee y juzga todo, sin más preguntas.
 2. Responde con «El reporte».
-3. Cierra con una sola línea: «¿Quieres que guarde esta búsqueda? Así, la próxima vez que me preguntes qué hay nuevo, te muestro solo las licitaciones que hayan salido desde hoy». Si dice que sí, sigue «Crear un radar» desde el paso 4 con esta misma búsqueda (un solo radar, con todos sus departamentos; la página se instala si no existe). Si no, no guardes nada.
+3. Cierra siempre con una sola línea: «¿Quieres que guarde esta búsqueda? Así, la próxima vez que me preguntes qué hay nuevo, te muestro solo las licitaciones que hayan salido desde hoy». Si dice que sí, sigue «Crear un radar» desde el paso 4 con esta misma búsqueda (un solo radar, con todos sus departamentos; la página se instala si no existe). Si no, no guardes nada.
    No prometas avisos: nada le llega solo al usuario. Lo nuevo aparece cuando él pregunta.
 
 ## Crear un radar
@@ -57,6 +58,7 @@ Una búsqueda es un radar sin guardar: misma lectura, sin tocar la página.
    - **Si da el NIT**, entiende su oferta con sus contratos como dice la skill `perfil` (paso 2): `resolver_proveedor` y `perfil_proveedor`. Lo que dijo de su empresa se guarda en el perfil cuando se guarde el radar (paso 4), no antes.
    - **`busco`.** Una o dos frases, en palabras del usuario, de lo que quiere encontrar y lo que no («Desarrollo de software a la medida y soporte de TI; no venta de licencias ni de equipos»). Sale de lo que dijo y del perfil (`ofrece`, `noOfrece`). Con ella juzgas cada proceso.
    - **Dónde.** Un radar cubre uno o varios departamentos (`departamentos`), o todo el país si no eligió. Varios departamentos van en el mismo radar, no en radares separados.
+   - **Todo el país, leyendo tú.** Si no puedes lanzar lectores (ver «Leer los procesos abiertos», paso 2), el usuario no eligió departamentos y todo el país pasa de 150 procesos abiertos, pregúntale una vez, sin explicar por qué: «¿En qué departamentos te concentro la búsqueda?». Es la única pregunta después de la inicial. Si insiste en todo el país, lee los más recientes como dice el paso 3 de esa sección.
    - **Valores reales.** Llama a `referencia_de_datos` con `tema="departamento"` o `tema="modalidad"` y usa el valor exacto de la lista. No uses los valores de relleno como «No Definido». Rango de valor en pesos: «50 millones» es `50000000`.
    - **Modalidad: elegir una o quitar algunas.** Una va en `modalidad`; las que se quitan, en `excluirModalidades`. No uses las dos a la vez. Solo si el usuario lo pide.
    - **Nombre.** Ponle uno corto tú; el usuario lo puede cambiar.
@@ -76,7 +78,7 @@ Una búsqueda es un radar sin guardar: misma lectura, sin tocar la página.
 
 Directo y corto. Por cada departamento (o «Todo el país»):
 
-- **Una línea de cobertura:** qué leíste y cuántos encajan. «**Antioquia**: leí los 193 procesos abiertos; 1 encaja». Si recortaste, en la misma línea y sin explicar por qué: «**Bogotá**: leí los 324 de prestación de servicios; 2 encajan».
+- **Una línea de cobertura:** qué leíste y cuántos encajan. «**Antioquia**: leí los 193 procesos abiertos; 1 encaja». Si recortaste, en la misma línea y sin explicar por qué: «**Todo el país**: leí los 1.364 publicados desde el 23 de noviembre, de 2.514 abiertos; 2 encajan». Si leíste menos de lo que había, el número real: «leí 2.380 de 2.514».
 - **Los que encajan**, primero `alta` y luego `media`, y dentro de cada nivel el cierre más cercano. Hasta 10 en total, con los campos de «Cómo mostrar procesos» y su `motivo`. Avisa cuando el valor pasa de `capacidadMax`. Si hay más, di cuántos más.
 - **Si ninguno encaja**, la línea de cobertura lo dice. Nada más.
 
@@ -84,29 +86,32 @@ Advertencias de los datos: como máximo una línea en todo el reporte, y solo si
 
 ## Leer los procesos abiertos
 
-Así se arman los resultados de un radar o de una búsqueda: al crearlo, al cambiar sus filtros y al convertir uno viejo.
+Así se arman los resultados de un radar o de una búsqueda: al crearlo, al cambiar sus filtros y al convertir uno viejo. **El objetivo:** leer cada proceso abierto que pasa los filtros (o, si pasan del tope, los publicados más recientemente) y saber con exactitud cuántos leíste.
 
-1. **Cuenta.** Llama a `procesos_abiertos` con los filtros del radar (ver el esquema) y `limite: 1`, una vez por cada departamento (el servidor acepta uno solo; sin departamentos, una sola vez para todo el país). La suma de los `total_disponible` es cuántos hay que leer.
-2. **¿Puedes repartir la lectura?** Si tienes la herramienta para lanzar subagentes y está el agente `lector-procesos` de este plugin (`radar-licitaciones:lector-procesos`), como en Claude Code y en Cowork, sigue «Leer con lectores» y salta al paso 5. Si no (el chat de claude.ai o de Desktop no carga subagentes), lee tú, desde el paso 3.
-3. **Tope: 600 en total**, sumando los departamentos. Con 600 o menos, lee todos. Con más, lee los 600 publicados más recientemente (cortes por fecha de publicación desde hoy hacia atrás, en todos sus departamentos, hasta sumar 600), sin preguntar. No filtres por tipo de contrato ni por palabras para bajar el número. El recorte va en la línea de cobertura del reporte, sin explicarlo («leí los 600 publicados más recientemente de 912»).
-4. **Trae todos, con su descripción** (`incluir_descripcion: true`, `limite: 50`). El servidor no pagina: los ordena por cierre y corta en 50. Cada departamento por separado. Con más de 50, pártelos por fecha de publicación con `desde` y `hasta` (`AAAA-MM-DD`): cortes que cubran los últimos 90 días, cada uno con 50 o menos. Si un corte trae menos que su `total_disponible`, pártelo otra vez. Los cortes pueden tocarse en un día: une sin repetir ids. Máximo 16 llamadas.
+1. **Cuenta.** Llama a `procesos_abiertos` con los filtros del radar (ver el esquema) y `solo_resumen: true`, una vez por cada departamento (el servidor acepta uno solo; sin departamentos, una sola vez para todo el país). La suma de los `total_disponible` es cuántos hay que leer. Guarda el `resumen` de cada llamada: lo usas si hay que recortar.
+2. **¿Quién lee?** Si tienes la herramienta para lanzar subagentes y está el agente `lector-procesos` de este plugin (`radar-licitaciones:lector-procesos`), como en Claude Code y en Cowork, lees con lectores y el **tope es 3.000**. Si no (el chat de claude.ai o de Desktop no carga subagentes), lees tú y el **tope es 150**.
+3. **Si pasan del tope**, lee los publicados más recientemente, sin preguntar. Con `por_semana_de_publicacion` de los resúmenes (sumando los departamentos), toma semanas desde la más reciente mientras la suma no pase el tope, y lee con `desde` = el `desde` de la última semana que tomaste, la misma fecha en todos los departamentos. Si ni la semana más reciente cabe, lee esa semana hasta el tope. No filtres por tipo de contrato ni por palabras para bajar el número. El recorte va en la línea de cobertura, sin explicarlo.
+4. **Lee** como dice «Leer tú» o «Leer con lectores», según el paso 2.
 5. **Juzga cada uno** con su descripción completa, contra `busco` y el perfil (si leíste con lectores, ya vienen juzgados):
    - `alta`: lo que pide es lo que el usuario ofrece; podría ofertar.
    - `media`: lo que ofrece es una parte central de la compra, o algo cercano que podría hacer.
    - `baja`: no es para él, o lo suyo es una parte menor. No se guarda ni se menciona.
 
    Para cada `alta` o `media`, un `motivo` de una frase, tuya, concreta («mantenimiento de equipos de cómputo y redes: es soporte de TI»). Lo que el usuario dijo que no hace (`noOfrece`) es `baja` aunque se parezca. Nunca digas que cumple los requisitos: no ves el pliego.
-6. **Resultado.** `items` = los `alta` y `media`, ordenados por nivel y luego por cierre; `total` = cuántos son; `revisados` = cuántos leíste (tú o los lectores).
+6. **Resultado.** `items` = los `alta` y `media`, ordenados por nivel y luego por cierre; `total` = cuántos son; `revisados` = cuántos ids distintos leíste (tú o los lectores). Si es menos de lo que había que leer, la línea de cobertura dice el número real.
+
+### Leer tú
+
+Por cada departamento (o una vez para todo el país): `procesos_abiertos` con los filtros del radar, `incluir_descripcion: true`, `limite: 50` y `desplazamiento: 0`. Sigue con el `siguiente_desplazamiento` que devuelve cada respuesta hasta que sea `null` o llegues al tope. Une sin repetir ids.
 
 ### Leer con lectores
 
-Cada lector es un subagente con su propia memoria: lee su parte y te devuelve solo lo que encaja. Así puedes leer mucho más de lo que cabe en esta conversación.
+Cada lector es un subagente con su propia memoria: lee su parte y te devuelve solo lo que encaja. Así lees mucho más de lo que cabe en esta conversación.
 
-1. **Tope: 3.000 en total.** Con más, lee los 3.000 publicados más recientemente, y dilo en la línea de cobertura.
-2. **Parte la lectura** en partes de **150 procesos o menos**: por departamento y, dentro de cada uno, por rangos de fechas de publicación (`desde`/`hasta`, en los últimos 90 días). Cuenta cada parte con `limite: 1` para saber cuántos tiene; si pasa de 150, pártela otra vez.
-3. **Lanza un lector por parte**, varios a la vez (hasta 8 en paralelo). A cada uno pásale en su mensaje: `busco`, el perfil (lo que ofrece, lo que no hace, experiencia, certificaciones, capacidad), los filtros del radar, su parte (`departamento`, `desde`, `hasta`) y cuántos procesos esperar.
-4. **Une lo que devuelven** sin repetir ids. `revisados` es la suma de sus `revisados`. Si un lector falla o devuelve menos de los esperados, relánzalo una vez; si vuelve a fallar, dilo en una línea en el reporte.
-5. No narres los lectores ni las partes: el usuario ve el reporte.
+1. **Parte por posición.** Para cada departamento (o todo el país), con los filtros del radar (y el `desde` del recorte, si lo hubo), parte su total en rangos de **150 o menos**: desplazamiento 0 a 149, 150 a 299, y así. Un departamento con 40 es una sola parte. El orden del servidor es fijo, así que las partes no se cruzan. No partas por fechas ni por otros filtros.
+2. **Lánzalos en un solo mensaje y sin segundo plano** (`run_in_background: false`), hasta 8 a la vez; si hay más partes, lanza el siguiente grupo cuando vuelva el anterior. A cada lector pásale: `busco`, el perfil (lo que ofrece, lo que no hace, experiencia, certificaciones, capacidad), los filtros exactos de su llamada (`departamento`, `desde` si lo hay, `modalidad` o `excluir_modalidades`, `valor_minimo`, `valor_maximo`), su rango (desplazamiento inicial y final) y cuántos procesos esperar.
+3. **Espera a todos** antes de responder. Mientras haya lectores trabajando, no le escribas al usuario.
+4. **Une** lo que devuelven sin repetir ids. Si una parte devuelve `revisados` menor que `esperados`, relánzala una vez. Si vuelve a quedar corta, el número real va en la línea de cobertura.
 
 ## Cambiar un radar
 
@@ -125,9 +130,9 @@ Por defecto, todos los radares. Si el usuario nombra uno, solo ese. Para cada ra
 
 1. Lee los resultados anteriores (`radarResults/<id>`) antes de reemplazarlos.
 2. **Radar viejo** (tiene `incluir` y no tiene `busco`): conviértelo. Arma `busco` con sus frases y el perfil, haz la lectura completa («Leer los procesos abiertos») y guarda con `update` del radar: `busco`, e `incluir` y `excluir` con `{"__delete__": true}`. Conserva `seen`. Dile en una línea que ahora lees cada proceso en vez de buscar por palabras.
-3. **Lo nuevo.** Llama a `procesos_abiertos` con los filtros del radar (una vez por departamento), `incluir_descripcion: true`, `limite: 50` y `desde` = la fecha (`AAAA-MM-DD`) de `datosAl` de los resultados anteriores: trae lo publicado desde la última actualización. Con más de 50, pártelo por fecha como en «Leer los procesos abiertos». Si son más de 150 y puedes lanzar lectores, repártelo entre lectores como en «Leer con lectores». Juzga solo los que no estaban en los resultados anteriores. Si los resultados anteriores tienen más de 80 días, o los nuevos pasan del tope (600 leyendo tú, 3.000 con lectores), haz la lectura completa.
+3. **Lo nuevo.** Es lo publicado desde la última actualización: los filtros del radar más `desde` = la fecha (`AAAA-MM-DD`) de `datosAl` de los resultados anteriores. Cuéntalo y léelo como en «Leer los procesos abiertos» (tú, o con lectores si son más de 150 y puedes lanzarlos), con ese `desde`. Juzga solo los que no estaban en los resultados anteriores. Si los resultados anteriores tienen más de 80 días, o lo nuevo pasa del tope (150 leyendo tú, 3.000 con lectores), haz la lectura completa.
 4. **Lo que ya estaba.** Conserva los procesos anteriores con su nivel y su `motivo`. Los que tienen `cierre` vencido: revísalos con `detalle_proceso`; si la entidad amplió el plazo, actualiza `cierre` y `fase` y consérvalo; si no, quítalo.
-5. **Cuenta** con `limite: 1` y los filtros del radar, por departamento: la suma de los `total_disponible` (o el tope, si lo pasa) es el nuevo `revisados`.
+5. **Cuenta** con `solo_resumen: true` y los filtros del radar, por departamento: la suma de los `total_disponible` (o el tope, si lo pasa) es el nuevo `revisados`.
 6. Escribe `radarResults/<id>` con `set` (con `if_version`): lo conservado más los nuevos `alta` y `media`, ordenados por nivel y luego por cierre, y `total` = cuántos son.
 7. `update` del radar: `lastRun` = ahora, y `seen` = `seen` más los ids de los resultados anteriores, conservando los últimos 500. Lo que se mostró en una actualización pasa a visto en la siguiente.
 
