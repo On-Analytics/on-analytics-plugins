@@ -80,3 +80,29 @@ test("«Encaja» (alta) se distingue de la fase «Presentación de ofertas»", (
   assert.notEqual(regla(".tier.alta"), regla(".fase.oferta"), "el chip «Encaja» no puede verse igual que la fase de ofertas");
   assert.notEqual(regla(".tier.alta"), regla(".tier.media"));
 });
+
+test("la guía de lectura: el criterio es idéntico en la skill y en el lector", () => {
+  const criterio = (texto, nombre) => {
+    const m = /<!-- criterio -->([\s\S]*?)<!-- \/criterio -->/.exec(texto);
+    assert.ok(m, `${nombre} no tiene el criterio entre <!-- criterio --> y <!-- /criterio -->`);
+    return m[1].trim();
+  };
+  const skill = read("skills/radar/SKILL.md");
+  const agente = read("agents/lector-procesos.md");
+  assert.equal(criterio(agente, "lector-procesos.md"), criterio(skill, "SKILL.md"), "si cambias el criterio en uno, cópialo al otro");
+  assert.match(criterio(skill, "SKILL.md"), /otras palabras sí; suposiciones no/);
+});
+
+test("la guía de lectura se guarda en el radar, se confirma y se comprueba en cada lector", () => {
+  const esquema = read("skills/radar/references/esquema.md");
+  for (const campo of ["comoLoLlaman", "noCuenta", "ejemplos"]) {
+    assert.ok(esquema.includes("| `" + campo + "` |"), `falta el campo ${campo}`);
+  }
+  const skill = read("skills/radar/SKILL.md");
+  assert.match(skill, /## La guía de lectura/);
+  assert.match(skill, /¿Lo ajusto, quieres agregar algo, o empiezo\?/, "falta la confirmación antes de leer");
+  assert.match(skill, /copiado palabra por palabra/);
+  const agente = read("agents/lector-procesos.md");
+  assert.match(agente, /"busco":/);
+  assert.match(agente, /"ejemplos_recibidos":/);
+});

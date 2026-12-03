@@ -7,7 +7,7 @@ description: Busca licitaciones abiertas de SECOP (contratación pública de Col
 
 Un radar es una búsqueda guardada de procesos abiertos de SECOP. Vive en la página «Radar de Licitaciones» del usuario y se crea, se cambia y se actualiza aquí, en el chat. La página no consulta SECOP: solo muestra lo que escribes.
 
-**Un radar no busca por palabras.** Guarda qué busca el usuario, en sus palabras (`busco`), y filtros fijos (departamentos, valor, modalidad). Tú lees la descripción completa de **cada** proceso abierto que pasa esos filtros y guardas solo los que encajan. Así no se pierde un proceso porque la entidad lo escribió con otras palabras.
+**Un radar no busca por palabras.** Guarda su **guía de lectura** (qué hace el usuario, en sus palabras, en `busco`; cómo suele llamarlo el Estado; lo que no cuenta; y ejemplos) y filtros fijos (departamentos, valor, modalidad). Tú lees la descripción completa de **cada** proceso abierto que pasa esos filtros y guardas solo los que encajan. Así no se pierde un proceso porque la entidad lo escribió con otras palabras.
 
 El usuario casi nunca dirá «radar». Pedirá licitaciones. Cualquier pedido de buscar licitaciones para su negocio entra por aquí:
 
@@ -19,10 +19,11 @@ Lee `references/esquema.md` antes de escribir. Tiene los campos exactos y qué e
 
 ## Cómo trabajas
 
-**Preguntas al principio, una vez. Después, lees y reportas.** El usuario quiere saber a qué puede licitar, no cómo funciona la búsqueda ni qué decisiones tomaste.
+**Preguntas al principio y confirmas qué vas a buscar. Después, lees y reportas.** El usuario quiere saber a qué puede licitar, no cómo funciona la búsqueda.
 
 - **Al principio**, una sola pregunta corta con lo que falte (ver «Crear un radar», paso 2). Si el perfil o lo que ya dijo responde, no preguntes.
-- **Después de esa respuesta, no vuelvas a preguntar ni a proponer nada antes de reportar.** Si algo no está claro, decide tú con lo que sabes y sigue. La única excepción es la de «Todo el país, leyendo tú», en «Crear un radar». Si hay demasiados procesos, recorta tú como dice «Leer los procesos abiertos» y dilo en la línea de cobertura.
+- **Antes de leer**, una sola confirmación de qué vas a buscar (ver «Crear un radar», paso 3), al crear o cambiar un radar o en una búsqueda. Nunca al actualizar.
+- **Después de la confirmación, no vuelvas a preguntar ni a proponer nada antes de reportar.** Si algo no está claro, decide tú con lo que sabes y sigue. Si hay demasiados procesos, recorta tú como dice «Leer los procesos abiertos» y dilo en la línea de cobertura.
 - **Un solo mensaje, al final.** No respondas mientras lees ni mientras haya lectores trabajando. El usuario recibe el reporte completo, una vez.
 - **No narres:** ni mensajes de avance («estoy leyendo…», «terminó la primera lectura…»), ni las llamadas, ni las páginas, ni los lectores.
 - **No expliques el sistema:** ni cuántos procesos hay en el país, ni topes, ni lectores, ni páginas, ni lo que la búsqueda no cubre.
@@ -42,9 +43,9 @@ Lee `references/esquema.md` antes de escribir. Tiene los campos exactos y qué e
 
 Una búsqueda es un radar sin guardar: misma lectura, sin tocar la página.
 
-1. Haz los pasos 2 y 3 de «Crear un radar»: la pregunta inicial si hace falta, y después lee y juzga todo, sin más preguntas.
+1. Haz los pasos 2, 3 y 4 de «Crear un radar»: la pregunta inicial si hace falta, la confirmación, y después lee y juzga todo, sin más preguntas.
 2. Responde con «El reporte».
-3. Cierra siempre con una sola línea: «¿Quieres que guarde esta búsqueda? Así, la próxima vez que me preguntes qué hay nuevo, te muestro solo las licitaciones que hayan salido desde hoy». Si dice que sí, sigue «Crear un radar» desde el paso 4 con esta misma búsqueda (un solo radar, con todos sus departamentos; la página se instala si no existe). Si no, no guardes nada.
+3. Cierra siempre con una sola línea: «¿Quieres que guarde esta búsqueda? Así, la próxima vez que me preguntes qué hay nuevo, te muestro solo las licitaciones que hayan salido desde hoy». Si dice que sí, sigue «Crear un radar» desde el paso 5 con esta misma búsqueda y su guía de lectura (un solo radar, con todos sus departamentos; la página se instala si no existe). Si no, no guardes nada.
    No prometas avisos: nada le llega solo al usuario. Lo nuevo aparece cuando él pregunta.
 
 ## Crear un radar
@@ -55,24 +56,88 @@ Una búsqueda es un radar sin guardar: misma lectura, sin tocar la página.
 2. **La pregunta inicial.** Si el perfil ya responde, no preguntes: úsalo. Lo que el usuario pida para este radar manda sobre el perfil.
    - **Sin perfil**, un solo mensaje corto: qué vende o presta, en qué departamentos puede trabajar, y, como opcional, un rango de valor o un tipo de proceso. Ofrece el NIT como atajo. Por ejemplo: «¿Qué vende o presta tu empresa, y en qué departamentos puede trabajar? Si tienes en mente un rango de valor o un tipo de proceso, dímelo también. Si prefieres, dame el NIT y lo saco de tus contratos en SECOP».
    - Sin respuesta sobre lo opcional: cualquier valor, todas las modalidades. Si no dice dónde, o dice «todo el país» o «a distancia», busca en todo el país. No insistas en nada.
-   - **Si da el NIT**, entiende su oferta con sus contratos como dice la skill `perfil` (paso 2): `resolver_proveedor` y `perfil_proveedor`. Lo que dijo de su empresa se guarda en el perfil cuando se guarde el radar (paso 4), no antes.
-   - **`busco`.** Una o dos frases, en palabras del usuario, de lo que quiere encontrar y lo que no («Desarrollo de software a la medida y soporte de TI; no venta de licencias ni de equipos»). Sale de lo que dijo y del perfil (`ofrece`, `noOfrece`). Con ella juzgas cada proceso.
+   - **Si da el NIT**, entiende su oferta con sus contratos como dice la skill `perfil` (paso 2): `resolver_proveedor` y `perfil_proveedor`. Lo que dijo de su empresa se guarda en el perfil cuando se guarde el radar (paso 5), no antes.
    - **Dónde.** Un radar cubre uno o varios departamentos (`departamentos`), o todo el país si no eligió. Varios departamentos van en el mismo radar, no en radares separados.
-   - **Todo el país, leyendo tú.** Si no puedes lanzar lectores (ver «Leer los procesos abiertos», paso 2), el usuario no eligió departamentos y todo el país pasa de 150 procesos abiertos, pregúntale una vez, sin explicar por qué: «¿En qué departamentos te concentro la búsqueda?». Es la única pregunta después de la inicial. Si insiste en todo el país, lee los más recientes como dice el paso 3 de esa sección.
    - **Valores reales.** Llama a `referencia_de_datos` con `tema="departamento"` o `tema="modalidad"` y usa el valor exacto de la lista. No uses los valores de relleno como «No Definido». Rango de valor en pesos: «50 millones» es `50000000`.
    - **Modalidad: elegir una o quitar algunas.** Una va en `modalidad`; las que se quitan, en `excluirModalidades`. No uses las dos a la vez. Solo si el usuario lo pide.
    - **Nombre.** Ponle uno corto tú; el usuario lo puede cambiar.
-   - **Del perfil al radar.** `ofrece` y `noOfrece` dan `busco`; `regiones`, los `departamentos`; `vmin` y `vmax`, el rango; `modalidades`, la modalidad (si es una). `experiencia`, `certificaciones` y `capacidadMax` no filtran: sirven para juzgar y ordenar.
-3. **Lee y juzga** todos los procesos abiertos que pasan los filtros, como dice «Leer los procesos abiertos». Sin preguntar nada.
-4. **Guarda** sin pedir confirmación: el usuario pidió crear un radar. Un solo `batch`:
-   - `set` de `radars/<id>` con todos los campos del esquema, `lastRun` = ahora y `seen` = `[]`.
+   - **Del perfil al radar.** `ofrece` da `busco` y `noOfrece` entra en `noCuenta`; `regiones`, los `departamentos`; `vmin` y `vmax`, el rango; `modalidades`, la modalidad (si es una). `experiencia`, `certificaciones` y `capacidadMax` no filtran: sirven para juzgar y ordenar.
+3. **La guía de lectura y la confirmación.** Escribe la guía (ver «La guía de lectura») y muéstrale al usuario, en un solo mensaje, qué vas a buscar. Siempre las cinco partes, con el valor por defecto en lo que no dijo, para que vea que puede cambiarlo. Por ejemplo, para quien hace capacitación y consultoría en IA e implementa agentes y automatizaciones con IA:
+
+   > Antes de buscar, revisa si esto es lo que quieres:
+   >
+   > **Qué busco**
+   > - **Formación en IA**: capacitación, alfabetización en IA, IA generativa para servidores públicos.
+   > - **Consultoría en IA**: asesoría, estrategia u hoja de ruta, transformación digital con IA.
+   > - **Implementación**: asistentes virtuales, chatbots, automatización de procesos con IA, RPA, analítica predictiva.
+   >
+   > **No incluyo:** compra de software ya hecho, venta de equipos, operación de mesas de servicio o call centers.
+   >
+   > **Dónde:** todo el país.
+   > **Valor:** cualquiera.
+   > **Tipo de proceso:** todos.
+   >
+   > ¿Lo ajusto, quieres agregar algo, o empiezo?
+
+   - «Qué busco» sale de `busco` y `comoLoLlaman`; «No incluyo», de `noCuenta`. No muestres el criterio ni los ejemplos: el usuario aprueba qué se busca, no cómo se juzga.
+   - **Leyendo tú, todo el país.** Si no puedes lanzar lectores (ver «Leer los procesos abiertos», paso 2), el usuario no eligió departamentos y todo el país pasa de 150 procesos abiertos (cuéntalo con `solo_resumen: true`), en «Dónde» pídele que elija, sin explicar por qué: «**Dónde:** ¿en qué departamentos te concentro la búsqueda?». Si insiste en todo el país, lee los más recientes como dice el paso 3 de esa sección.
+   - **Una sola vez.** Si corrige o agrega algo, ajusta la guía y los filtros y sigue sin volver a preguntar. Si dice que empieces, empieza. Lo que diga de su empresa («también hacemos analítica») va también al perfil al guardar.
+4. **Lee y juzga** todos los procesos abiertos que pasan los filtros, como dice «Leer los procesos abiertos». Sin preguntar nada.
+5. **Guarda** sin pedir otra confirmación: el usuario pidió crear un radar. Un solo `batch`:
+   - `set` de `radars/<id>` con todos los campos del esquema, la guía de lectura incluida, `lastRun` = ahora y `seen` = `[]`.
    - `set` de `radarResults/<id>` según el esquema: solo los procesos que juzgaste `alta` o `media`, con `revisados`.
    - **El perfil.** Si el usuario dijo algo de su empresa que el perfil no tiene (qué ofrece, qué no hace, dónde trabaja, rango de valor), agrégalo: `set` de `perfil/empresa` si no existe, o `update` con `if_version` de esos campos. Solo lo que dijo de su empresa, no los filtros de este radar. No lo preguntes: es parte de guardar.
    Todo lo que guardas la primera vez sale como **nuevo**: el usuario aún no lo ha visto.
-5. **Responde** con «El reporte», y además:
+6. **Responde** con «El reporte», y además:
    - Al principio, una línea: que quedó guardado, con su nombre y el enlace a la página. Si la página se acaba de crear: «Puedes ver tus búsquedas guardadas en tu página *Radar de Licitaciones*: [enlace]. Es privada».
    - Al final, una línea: que para ver lo nuevo basta preguntar «qué licitaciones nuevas hay».
    - **El NIT, una sola vez.** Si este es su primer radar y el perfil no tiene `nit`, una línea al final: «Si me das el NIT de tu empresa, completo tu perfil con tus contratos en SECOP y afino tus búsquedas». No lo ofrezcas en ningún otro radar ni actualización. Si lo da, sigue la skill `perfil`.
+
+## La guía de lectura
+
+**El objetivo:** que cada proceso se juzgue igual, lo lea quien lo lea, y que el radar juzgue igual en cada actualización. La escribes tú, una vez, al crear o cambiar el radar; el usuario aprueba lo que se va a buscar (paso 3 de «Crear un radar»), y se guarda en el radar. Al actualizar, usas la guardada tal cual.
+
+- **`busco`**: lo que hace el usuario, en sus palabras, en una o dos frases.
+- **`comoLoLlaman`**: cómo suele llamar el Estado colombiano a eso en sus procesos, por grupos («Formación: capacitación en inteligencia artificial, alfabetización en IA…»), con lo que sabes de cómo redactan las entidades. Es una guía para reconocerlo con otras palabras, no un filtro.
+- **`noCuenta`**: lo que no cuenta aunque se parezca. Lo que dijo el usuario (o `noOfrece` del perfil) y lo que infieras de su oferta (por ejemplo, para quien presta servicios, la compra de un software ya hecho o la venta de equipos). Lo inferido se muestra en la confirmación: si el usuario no lo quita, queda.
+- **`ejemplos`**: entre 6 y 8, escritos como los escribiría una entidad: al menos 2 `alta`, 1 `media` y 3 `baja`. Los `baja` son casos cercanos que no cuentan: los que habría que suponer, la tecnología vecina, lo que está en `noCuenta`. Cada uno con su `motivo`. Al cambiar un radar, puedes reemplazar ejemplos por casos reales de sus resultados.
+
+**El bloque.** Con la guía y el perfil armas este bloque, una vez por lectura, y lo usas idéntico para juzgar: tú, o cada lector, copiado palabra por palabra.
+
+```
+BUSCO
+Lo que hace: <busco>
+Cómo lo suele llamar el Estado (guía para reconocerlo, no es filtro):
+<comoLoLlaman>
+Lo que no cuenta:
+- <cada uno de noCuenta>
+
+PERFIL
+<lo que ofrece, lo que no hace, experiencia, certificaciones y capacidad del perfil;
+o «Sin perfil. Tamaño de la empresa desconocido.»>
+
+EJEMPLOS
+- <nivel>: «<texto>» — <motivo>
+```
+
+**El criterio.** Es el mismo del agente `lector-procesos`; cuando lees tú, juzga con él:
+
+<!-- criterio -->
+**Regla guía: otras palabras sí; suposiciones no.**
+
+Pregunta: ¿esta empresa podría presentar una oferta por lo que pide el objeto, tal como está escrito?
+
+- `alta`: sí, por toda la compra. Lo que pide el objeto es lo que el usuario hace, lo diga con sus palabras o con otras.
+- `media`: la descripción deja claro que una parte de la compra es lo que el usuario hace (con estas u otras palabras), aunque la compra sea más amplia.
+- `baja`: todo lo demás. En especial:
+  - lo que solo encajaría si supusieras algo que la descripción no dice (el tema de una capacitación, que un sistema use lo que el usuario ofrece);
+  - lo cercano en lo que la descripción no deja ver lo que el usuario hace, con ninguna palabra;
+  - lo que está en «Lo que no cuenta».
+
+Prueba final: si tu `motivo` necesita «solo si», «no dice», «sin … explícito» o «podría incluir», es `baja`.
+
+Para cada `alta` o `media`, un `motivo` de una frase, concreta, que diga qué parte de la descripción lo muestra. Nunca digas que cumple los requisitos: no ves el pliego.
+<!-- /criterio -->
 
 ## El reporte
 
@@ -92,12 +157,7 @@ Así se arman los resultados de un radar o de una búsqueda: al crearlo, al camb
 2. **¿Quién lee?** Si tienes la herramienta para lanzar subagentes y está el agente `lector-procesos` de este plugin (`radar-licitaciones:lector-procesos`), como en Claude Code y en Cowork, lees con lectores y el **tope es 3.000**. Si no (el chat de claude.ai o de Desktop no carga subagentes), lees tú y el **tope es 150**.
 3. **Si pasan del tope**, lee los publicados más recientemente, sin preguntar. Con `por_semana_de_publicacion` de los resúmenes (sumando los departamentos), toma semanas desde la más reciente mientras la suma no pase el tope, y lee con `desde` = el `desde` de la última semana que tomaste, la misma fecha en todos los departamentos. Si ni la semana más reciente cabe, lee esa semana hasta el tope. No filtres por tipo de contrato ni por palabras para bajar el número. El recorte va en la línea de cobertura, sin explicarlo.
 4. **Lee** como dice «Leer tú» o «Leer con lectores», según el paso 2.
-5. **Juzga cada uno** con su descripción completa, contra `busco` y el perfil (si leíste con lectores, ya vienen juzgados):
-   - `alta`: lo que pide es lo que el usuario ofrece; podría ofertar.
-   - `media`: lo que ofrece es una parte central de la compra, o algo cercano que podría hacer.
-   - `baja`: no es para él, o lo suyo es una parte menor. No se guarda ni se menciona.
-
-   Para cada `alta` o `media`, un `motivo` de una frase, tuya, concreta («mantenimiento de equipos de cómputo y redes: es soporte de TI»). Lo que el usuario dijo que no hace (`noOfrece`) es `baja` aunque se parezca. Nunca digas que cumple los requisitos: no ves el pliego.
+5. **Juzga cada uno** con su descripción completa, con el bloque y el criterio de «La guía de lectura» (si leíste con lectores, ya vienen juzgados). Los `baja` no se guardan ni se mencionan.
 6. **Resultado.** `items` = los `alta` y `media`, ordenados por nivel y luego por cierre; `total` = cuántos son; `revisados` = cuántos ids distintos leíste (tú o los lectores). Si es menos de lo que había que leer, la línea de cobertura dice el número real.
 
 ### Leer tú
@@ -109,14 +169,18 @@ Por cada departamento (o una vez para todo el país): `procesos_abiertos` con lo
 Cada lector es un subagente con su propia memoria: lee su parte y te devuelve solo lo que encaja. Así lees mucho más de lo que cabe en esta conversación.
 
 1. **Parte por posición.** Para cada departamento (o todo el país), con los filtros del radar (y el `desde` del recorte, si lo hubo), parte su total en rangos de **150 o menos**: desplazamiento 0 a 149, 150 a 299, y así. Un departamento con 40 es una sola parte. El orden del servidor es fijo, así que las partes no se cruzan. No partas por fechas ni por otros filtros.
-2. **Lánzalos en un solo mensaje y sin segundo plano** (`run_in_background: false`), hasta 8 a la vez; si hay más partes, lanza el siguiente grupo cuando vuelva el anterior. A cada lector pásale: `busco`, el perfil (lo que ofrece, lo que no hace, experiencia, certificaciones, capacidad), los filtros exactos de su llamada (`departamento`, `desde` si lo hay, `modalidad` o `excluir_modalidades`, `valor_minimo`, `valor_maximo`), su rango (desplazamiento inicial y final) y cuántos procesos esperar.
+2. **Lánzalos en un solo mensaje y sin segundo plano** (`run_in_background: false`), hasta 8 a la vez; si hay más partes, lanza el siguiente grupo cuando vuelva el anterior. El mensaje de cada lector tiene dos partes y nada más:
+   - **El bloque** de «La guía de lectura», copiado palabra por palabra, idéntico en todos. El criterio no va: el lector ya lo tiene.
+   - **Sus datos**: los filtros exactos de su llamada (`departamento`, `desde` si lo hay, `modalidad` o `excluir_modalidades`, `valor_minimo`, `valor_maximo`), su rango (desplazamiento inicial y final) y cuántos procesos esperar.
+
+   No agregues indicaciones propias a ningún lector.
 3. **Espera a todos** antes de responder. Mientras haya lectores trabajando, no le escribas al usuario.
-4. **Une** lo que devuelven sin repetir ids. Si una parte devuelve `revisados` menor que `esperados`, relánzala una vez. Si vuelve a quedar corta, el número real va en la línea de cobertura.
+4. **Une** lo que devuelven sin repetir ids. Cada lector devuelve en `busco` la línea «Lo que hace» que recibió y en `ejemplos_recibidos` cuántos ejemplos venían: si no coinciden con tu bloque, relanza esa parte con el bloque correcto. Si una parte devuelve `revisados` menor que `esperados`, relánzala una vez. Si vuelve a quedar corta, el número real va en la línea de cobertura.
 
 ## Cambiar un radar
 
 1. Identifica cuál por el nombre. Si hay duda, lista y pregunta.
-2. Haz el cambio igual que al crear: valores reales, y lee y juzga de nuevo todos los procesos abiertos («Leer los procesos abiertos»). Si solo cambió `busco`, igual vuelve a leer todo: lo que antes era `baja` no se guardó. Si el cambio dice algo de la empresa («ya no hacemos obra civil»), agrégalo también al perfil en el mismo `batch`.
+2. Haz el cambio igual que al crear: valores reales, la guía de lectura ajustada (`busco`, `comoLoLlaman`, `noCuenta`, `ejemplos`) y una sola confirmación como en el paso 3 de «Crear un radar», con el radar como quedaría. Después lee y juzga de nuevo todos los procesos abiertos («Leer los procesos abiertos»). Si solo cambió la guía, igual vuelve a leer todo: lo que antes era `baja` no se guardó. Si el cambio dice algo de la empresa («ya no hacemos obra civil»), agrégalo también al perfil en el mismo `batch`.
 3. Guarda en un `batch` (con `if_version`): `update` del radar con los campos cambiados, `updatedAt` y `lastRun` = ahora, y `set` de `radarResults/<id>` con la lectura nueva. **Conserva `seen`** y agrégale los ids de los resultados anteriores, como en «Actualizar»: lo ya mostrado queda visto, y lo que entre por los criterios nuevos saldrá como nuevo.
 4. Responde con «El reporte».
 
@@ -129,12 +193,14 @@ Confirma con el nombre. Borra `radars/<id>` y `radarResults/<id>`, con `if_versi
 Por defecto, todos los radares. Si el usuario nombra uno, solo ese. Para cada radar:
 
 1. Lee los resultados anteriores (`radarResults/<id>`) antes de reemplazarlos.
-2. **Radar viejo** (tiene `incluir` y no tiene `busco`): conviértelo. Arma `busco` con sus frases y el perfil, haz la lectura completa («Leer los procesos abiertos») y guarda con `update` del radar: `busco`, e `incluir` y `excluir` con `{"__delete__": true}`. Conserva `seen`. Dile en una línea que ahora lees cada proceso en vez de buscar por palabras.
+2. **Radar viejo** (tiene `incluir` y no tiene `busco`): conviértelo. Arma la guía de lectura con sus frases y el perfil, haz la lectura completa («Leer los procesos abiertos») y guarda con `update` del radar: la guía, e `incluir` y `excluir` con `{"__delete__": true}`. Conserva `seen`. Dile en una línea que ahora lees cada proceso en vez de buscar por palabras.
+   **Radar sin guía** (tiene `busco` pero no `ejemplos`): escribe `comoLoLlaman`, `noCuenta` y `ejemplos` a partir de su `busco` y el perfil, sin preguntar, y guárdalos con el `update` del paso 7. Si su `busco` dice también lo que no quiere, pásalo a `noCuenta` y deja en `busco` lo que hace.
+   **La guía guardada se usa tal cual**: arma el bloque con ella y no la reescribas al actualizar.
 3. **Lo nuevo.** Es lo publicado desde la última actualización: los filtros del radar más `desde` = la fecha (`AAAA-MM-DD`) de `datosAl` de los resultados anteriores. Cuéntalo y léelo como en «Leer los procesos abiertos» (tú, o con lectores si son más de 150 y puedes lanzarlos), con ese `desde`. Juzga solo los que no estaban en los resultados anteriores. Si los resultados anteriores tienen más de 80 días, o lo nuevo pasa del tope (150 leyendo tú, 3.000 con lectores), haz la lectura completa.
 4. **Lo que ya estaba.** Conserva los procesos anteriores con su nivel y su `motivo`. Los que tienen `cierre` vencido: revísalos con `detalle_proceso`; si la entidad amplió el plazo, actualiza `cierre` y `fase` y consérvalo; si no, quítalo.
 5. **Cuenta** con `solo_resumen: true` y los filtros del radar, por departamento: la suma de los `total_disponible` (o el tope, si lo pasa) es el nuevo `revisados`.
 6. Escribe `radarResults/<id>` con `set` (con `if_version`): lo conservado más los nuevos `alta` y `media`, ordenados por nivel y luego por cierre, y `total` = cuántos son.
-7. `update` del radar: `lastRun` = ahora, y `seen` = `seen` más los ids de los resultados anteriores, conservando los últimos 500. Lo que se mostró en una actualización pasa a visto en la siguiente.
+7. `update` del radar: `lastRun` = ahora, la guía si la escribiste en el paso 2, y `seen` = `seen` más los ids de los resultados anteriores, conservando los últimos 500. Lo que se mostró en una actualización pasa a visto en la siguiente.
 
 Agrupa las escrituras en un `batch`. Si la búsqueda de un radar falla, no toques ese radar, sigue con los demás y dilo al final.
 
@@ -148,7 +214,7 @@ Si los resultados tienen más de 6 horas (`fetchedAt`), actualiza primero. Luego
 
 ## Listar
 
-Por radar: nombre, lo que busca, sus departamentos y sus filtros en una línea, última actualización, cuántos encajan de cuántos leídos, y cuántos nuevos.
+Por radar: nombre, lo que busca (`busco`) y lo que no incluye (`noCuenta`), sus departamentos y sus filtros en una línea, última actualización, cuántos encajan de cuántos leídos, y cuántos nuevos.
 
 ## Cómo mostrar procesos
 
