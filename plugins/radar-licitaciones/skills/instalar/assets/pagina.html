@@ -449,7 +449,7 @@ function radarCard(r){
     return card;
   }
   if(!items.length) card.append(h("p",{class:"pending"},typeof res.revisados==="number"
-    ?"Ninguno de los procesos abiertos revisados encaja con lo que buscas. Claude te avisará cuando aparezca uno."
+    ?"Ninguno de los procesos abiertos revisados encaja con lo que buscas. Para ver si salió alguno, pregúntale a Claude «qué licitaciones nuevas hay»."
     :"Ningún proceso abierto cumplía este radar en la última actualización."));
   else {
     if(fresh.length){ var list=h("div",{class:"res"}); fresh.forEach(function(it){ list.append(resultItem(it,seen,r.id)); }); card.append(list); }
