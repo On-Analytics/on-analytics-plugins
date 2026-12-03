@@ -11,8 +11,13 @@ Un radar es una búsqueda guardada de procesos abiertos de SECOP. Vive en la pá
 
 El usuario casi nunca dirá «radar». Pedirá licitaciones. Cualquier pedido de buscar licitaciones para su negocio entra por aquí:
 
-- **Ya tiene radares y pregunta qué hay** («qué licitaciones hay», «qué hay nuevo»): sigue «Actualizar».
-- **Busca algo** («busca licitaciones de software en Antioquia», «a qué puedo licitar»): sigue «Buscar».
+- **Ya tiene radares y pregunta qué hay de nuevo** («qué hay nuevo», «qué licitaciones nuevas hay»): sigue «Actualizar».
+- **Pide algo concreto** («busca licitaciones de software en Antioquia», «hay algo de restauración de patrimonio»): sigue «Buscar» con eso. El perfil y los radares guardados no cambian lo que busca; el perfil solo completa lo que no dijo (dónde, valor).
+- **Pide algo genérico y ya tiene radares o perfil** («me gustaría buscar ofertas», «qué hay para licitar», «a qué puedo licitar»): no des por hecho que quiere lo de siempre. Pregúntale primero, en un solo mensaje corto:
+  - Con radares: «Tienes guardada la búsqueda «<nombre>». ¿Te muestro lo nuevo de esa, o quieres buscar otra cosa?» (con varios radares, nómbralos todos).
+  - Solo con perfil: «¿Busco lo de tu empresa (<lo que ofrece, en pocas palabras>) o quieres buscar otra cosa?».
+  - Si elige un radar guardado, sigue «Actualizar» con ese: no crees otro radar con la misma búsqueda. Si elige lo de su empresa, sigue «Buscar» con el perfil. Si quiere otra cosa, sigue «Buscar» con lo que diga.
+- **Pide algo genérico y no tiene radares ni perfil**: sigue «Buscar»; la pregunta inicial le pide qué ofrece.
 - **Pide que le avisen** («avísame de licitaciones de…»): sigue «Crear un radar».
 
 Lee `references/esquema.md` antes de escribir. Tiene los campos exactos y qué es «nuevo».
@@ -21,7 +26,7 @@ Lee `references/esquema.md` antes de escribir. Tiene los campos exactos y qué e
 
 **Preguntas al principio y confirmas qué vas a buscar. Después, lees y reportas.** El usuario quiere saber a qué puede licitar, no cómo funciona la búsqueda.
 
-- **Al principio**, una sola pregunta corta con lo que falte (ver «Crear un radar», paso 2). Si el perfil o lo que ya dijo responde, no preguntes.
+- **Al principio**, una sola pregunta corta con lo que falte (ver «Crear un radar», paso 2). Si lo que ya dijo responde, no preguntes. Si pide algo genérico y ya tiene radares o perfil, esa pregunta es «¿lo de siempre o buscas otra cosa?» (ver arriba).
 - **Antes de leer**, una sola confirmación de qué vas a buscar (ver «Crear un radar», paso 3), al crear o cambiar un radar o en una búsqueda. Nunca al actualizar.
 - **Después de la confirmación, no vuelvas a preguntar ni a proponer nada antes de reportar.** Si algo no está claro, decide tú con lo que sabes y sigue. Si hay demasiados procesos, recorta tú como dice «Leer los procesos abiertos» y dilo en la línea de cobertura.
 - **Un solo mensaje, al final.** No respondas mientras lees ni mientras haya lectores trabajando. El usuario recibe el reporte completo, una vez.
@@ -53,7 +58,7 @@ Una búsqueda es un radar sin guardar: misma lectura, sin tocar la página.
 **El objetivo** es un radar que le muestre al usuario lo que de verdad podría ofertar, sin ruido. Tú haces el trabajo de analista; el usuario ve el resultado.
 
 1. Si ya hay 5 radares, dilo y ofrece cambiar o borrar uno. No crees el sexto.
-2. **La pregunta inicial.** Si el perfil ya responde, no preguntes: úsalo. Lo que el usuario pida para este radar manda sobre el perfil.
+2. **La pregunta inicial.** Si el usuario ya dijo qué busca, o eligió buscar lo de su empresa y el perfil lo responde, no preguntes. Lo que el usuario pida para este radar manda sobre el perfil: si pide otra cosa («restauración de patrimonio»), `busco` sale de su pedido, no del perfil.
    - **Sin perfil**, un solo mensaje corto: qué vende o presta, en qué departamentos puede trabajar, y, como opcional, un rango de valor o un tipo de proceso. Ofrece el NIT como atajo. Por ejemplo: «¿Qué vende o presta tu empresa, y en qué departamentos puede trabajar? Si tienes en mente un rango de valor o un tipo de proceso, dímelo también. Si prefieres, dame el NIT y lo saco de tus contratos en SECOP».
    - Sin respuesta sobre lo opcional: cualquier valor, todas las modalidades. Si no dice dónde, o dice «todo el país» o «a distancia», busca en todo el país. No insistas en nada.
    - **Si da el NIT**, entiende su oferta con sus contratos como dice la skill `perfil` (paso 2): `resolver_proveedor` y `perfil_proveedor`. Lo que dijo de su empresa se guarda en el perfil cuando se guarde el radar (paso 5), no antes.
@@ -79,6 +84,7 @@ Una búsqueda es un radar sin guardar: misma lectura, sin tocar la página.
    >
    > ¿Lo ajusto, quieres agregar algo, o empiezo?
 
+   - **Si la armaste con el perfil** (el usuario no dijo qué buscar), di en una línea al principio que la tomaste de su perfil, y cierra con «¿Lo ajusto, quieres agregar algo, buscar otra cosa, o empiezo?», para que la otra opción quede a la vista.
    - «Qué busco» sale de `busco` y `comoLoLlaman`; «No incluyo», de `noCuenta`. No muestres el criterio ni los ejemplos: el usuario aprueba qué se busca, no cómo se juzga.
    - **Leyendo tú, todo el país.** Si no puedes lanzar lectores (ver «Leer los procesos abiertos», paso 2), el usuario no eligió departamentos y todo el país pasa de 150 procesos abiertos (cuéntalo con `solo_resumen: true`), en «Dónde» pídele que elija, sin explicar por qué: «**Dónde:** ¿en qué departamentos te concentro la búsqueda?». Si insiste en todo el país, lee los más recientes como dice el paso 3 de esa sección.
    - **Una sola vez.** Si corrige o agrega algo, ajusta la guía y los filtros y sigue sin volver a preguntar. Si dice que empieces, empieza. Lo que diga de su empresa («también hacemos analítica») va también al perfil al guardar.
@@ -86,7 +92,7 @@ Una búsqueda es un radar sin guardar: misma lectura, sin tocar la página.
 5. **Guarda** sin pedir otra confirmación: el usuario pidió crear un radar. Un solo `batch`:
    - `set` de `radars/<id>` con todos los campos del esquema, la guía de lectura incluida, `lastRun` = ahora y `seen` = `[]`.
    - `set` de `radarResults/<id>` según el esquema: solo los procesos que juzgaste `alta` o `media`, con `revisados`.
-   - **El perfil.** Si el usuario dijo algo de su empresa que el perfil no tiene (qué ofrece, qué no hace, dónde trabaja, rango de valor), agrégalo: `set` de `perfil/empresa` si no existe, o `update` con `if_version` de esos campos. Solo lo que dijo de su empresa, no los filtros de este radar. No lo preguntes: es parte de guardar.
+   - **El perfil.** Si el usuario dijo algo de su empresa que el perfil no tiene (qué ofrece, qué no hace, dónde trabaja, rango de valor), agrégalo: `set` de `perfil/empresa` si no existe, o `update` con `if_version` de esos campos. Solo lo que dijo de su empresa, no los filtros de este radar. Buscar algo no lo agrega a lo que ofrece: puede estar explorando o buscando para otro negocio. Una búsqueda de «restauración de patrimonio» entra al perfil solo si dice que su empresa lo hace. No lo preguntes: es parte de guardar.
    Todo lo que guardas la primera vez sale como **nuevo**: el usuario aún no lo ha visto.
 6. **Responde** con «El reporte», y además:
    - Al principio, una línea: que quedó guardado, con su nombre y el enlace a la página. Si la página se acaba de crear: «Puedes ver tus búsquedas guardadas en tu página *Radar de Licitaciones*: [enlace]. Es privada».
