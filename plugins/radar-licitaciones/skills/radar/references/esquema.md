@@ -24,7 +24,10 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 |---|---|---|
 | `id` | texto | Igual al id del documento. |
 | `name` | texto | Máximo 60 caracteres. |
-| `busco` | texto | Qué quiere encontrar el usuario y qué no, en sus palabras, en una o dos frases (máximo 300 caracteres). Con esto Claude juzga cada proceso. No es un filtro del servidor. |
+| `busco` | texto | Lo que hace el usuario, en sus palabras, en una o dos frases (máximo 300 caracteres). La página lo muestra. No es un filtro del servidor. |
+| `comoLoLlaman` | texto | Cómo suele llamar el Estado a lo que el usuario hace: grupos de términos, uno por línea (máximo 1.000 caracteres). Lo escribe Claude. Es una guía para reconocer los procesos, no un filtro. |
+| `noCuenta` | lista de textos | Lo que no cuenta aunque se parezca: lo que dijo el usuario y lo que Claude infirió y el usuario aprobó. Cada uno de máximo 150 caracteres. |
+| `ejemplos` | lista | Entre 6 y 8 casos para calibrar el juicio, cada uno `{nivel, texto, motivo}`: `nivel` es `alta`, `media` o `baja`; `texto`, un objeto como lo escribiría una entidad (máximo 200 caracteres); `motivo`, por qué tiene ese nivel (máximo 150). |
 | `departamentos` | lista de textos | Uno o varios departamentos, cada uno con el valor exacto de `referencia_de_datos(tema="departamento")`. Vacía = todo el país. |
 | `modalidad` | texto o `null` | Valor exacto de `referencia_de_datos(tema="modalidad")`. |
 | `excluirModalidades` | lista de textos | Modalidades que se restan, cada una con el valor exacto de `referencia_de_datos(tema="modalidad")`. Puede ir vacía; un radar viejo puede no tenerla, y entonces vale como vacía. No se usa junto con `modalidad`: o se elige una o se quitan algunas. |
@@ -35,7 +38,7 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `lastRun` | texto ISO o `null` | Última vez que se corrió la búsqueda. `null` = nunca. |
 | `seen` | lista de textos | Ids de procesos ya mostrados. Máximo 500 (conserva los últimos). Solo Claude escribe este campo; la página no. |
 
-Un radar necesita `name` y `busco`. Los filtros (`departamentos`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) son opcionales: sin `departamentos`, cubre todo el país. Claude lee hasta **150 procesos abiertos** por radar, sumando sus departamentos, cuando lee solo (en el chat), y hasta **3.000** cuando reparte la lectura entre lectores (el subagente `lector-procesos`, en Claude Code y Cowork). Si pasan del tope, lee los publicados más recientemente, por semanas de publicación.
+Un radar necesita `name` y `busco`. `busco`, `comoLoLlaman`, `noCuenta` y `ejemplos` son su **guía de lectura**: se escriben al crear o cambiar el radar, el usuario aprueba lo que se va a buscar, y se usan tal cual en cada actualización. Un radar creado antes de la guía puede no tener `comoLoLlaman`, `noCuenta` ni `ejemplos`; Claude los escribe en la siguiente actualización. Los filtros (`departamentos`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) son opcionales: sin `departamentos`, cubre todo el país. Claude lee hasta **150 procesos abiertos** por radar, sumando sus departamentos, cuando lee solo (en el chat), y hasta **3.000** cuando reparte la lectura entre lectores (el subagente `lector-procesos`, en Claude Code y Cowork). Si pasan del tope, lee los publicados más recientemente, por semanas de publicación.
 
 **Radares viejos.** Antes un radar buscaba por frases: tenía `incluir` (frases que debían aparecer) y `excluir` (frases que lo descartaban), y no tenía `busco`. La página todavía los muestra. Claude los convierte en la siguiente actualización: arma `busco`, borra `incluir` y `excluir`, y lee todo de nuevo.
 
