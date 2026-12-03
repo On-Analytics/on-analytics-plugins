@@ -113,3 +113,12 @@ test("un pedido genérico con radares o perfil pregunta si es lo de siempre u ot
   assert.match(skill, /no crees otro radar con la misma búsqueda/);
   assert.match(skill, /buscar otra cosa, o empiezo\?/, "la confirmación armada con el perfil ofrece buscar otra cosa");
 });
+
+test("toda búsqueda se guarda: resumen con la página, reporte completo solo sin página", () => {
+  const skill = read("skills/radar/SKILL.md");
+  assert.doesNotMatch(skill, /guarde esta búsqueda/, "ya no se pregunta si guardar la búsqueda");
+  assert.doesNotMatch(skill, /^## Buscar$/m, "la búsqueda sin guardar ya no existe");
+  assert.match(skill, /^## El resumen$/m);
+  assert.match(skill, /^## Sin página$/m);
+  assert.match(skill, /^## El reporte completo$/m);
+});
