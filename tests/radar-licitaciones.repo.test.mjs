@@ -106,3 +106,10 @@ test("la guía de lectura se guarda en el radar, se confirma y se comprueba en c
   assert.match(agente, /"busco":/);
   assert.match(agente, /"ejemplos_recibidos":/);
 });
+
+test("un pedido genérico con radares o perfil pregunta si es lo de siempre u otra cosa", () => {
+  const skill = read("skills/radar/SKILL.md");
+  assert.match(skill, /¿Te muestro lo nuevo de esa, o quieres buscar otra cosa\?/);
+  assert.match(skill, /no crees otro radar con la misma búsqueda/);
+  assert.match(skill, /buscar otra cosa, o empiezo\?/, "la confirmación armada con el perfil ofrece buscar otra cosa");
+});
