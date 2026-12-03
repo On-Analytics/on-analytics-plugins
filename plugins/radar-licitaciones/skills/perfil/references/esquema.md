@@ -35,7 +35,7 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `lastRun` | texto ISO o `null` | Última vez que se corrió la búsqueda. `null` = nunca. |
 | `seen` | lista de textos | Ids de procesos ya mostrados. Máximo 500 (conserva los últimos). Solo Claude escribe este campo; la página no. |
 
-Un radar necesita `name` y `busco`. Los filtros (`departamentos`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) son opcionales: sin `departamentos`, cubre todo el país. Claude lee hasta **600 procesos abiertos** por radar, sumando sus departamentos, cuando lee solo (en el chat), y hasta **3.000** cuando reparte la lectura entre lectores (el subagente `lector-procesos`, en Claude Code y Cowork). Si pasan de 600, lee los 600 publicados más recientemente.
+Un radar necesita `name` y `busco`. Los filtros (`departamentos`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) son opcionales: sin `departamentos`, cubre todo el país. Claude lee hasta **150 procesos abiertos** por radar, sumando sus departamentos, cuando lee solo (en el chat), y hasta **3.000** cuando reparte la lectura entre lectores (el subagente `lector-procesos`, en Claude Code y Cowork). Si pasan del tope, lee los publicados más recientemente, por semanas de publicación.
 
 **Radares viejos.** Antes un radar buscaba por frases: tenía `incluir` (frases que debían aparecer) y `excluir` (frases que lo descartaban), y no tenía `busco`. La página todavía los muestra. Claude los convierte en la siguiente actualización: arma `busco`, borra `incluir` y `excluir`, y lee todo de nuevo.
 
@@ -47,7 +47,7 @@ Mismo `<id>` que el radar. Se reemplaza entero en cada búsqueda (`set`).
 |---|---|---|
 | `items` | lista | Solo los procesos que Claude juzgó `alta` o `media` al leer su descripción. Ordenados por nivel (`alta` primero) y luego por `cierre`, sin cierre al final. Máximo 3.000. |
 | `total` | número | Cuántos hay en `items`. |
-| `revisados` | número | Cuántos procesos abiertos leyó Claude: los que pasan los filtros del radar (`total_disponible` de `procesos_abiertos` con `limite: 1`), o el tope (600 o 3.000) si lo pasaban. Un resultado viejo puede no tenerlo. |
+| `revisados` | número | Cuántos procesos abiertos leyó Claude de verdad: los ids distintos que recibió (él o sus lectores). Si leyó todo, es igual al `total_disponible` de `procesos_abiertos` con `solo_resumen: true` y los filtros del radar. Un resultado viejo puede no tenerlo. |
 | `datosAl` | texto | `datos_al`, convertido como arriba. |
 | `fetchedAt` | texto ISO | Ahora. |
 | `avisos` | lista de textos | Las primeras 6 `advertencias`, cada una de máximo 400 caracteres. |
@@ -91,13 +91,15 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 | `excluirModalidades` (si no está vacía) | `excluir_modalidades` |
 | `vmin` | `valor_minimo` |
 | `vmax` | `valor_maximo` |
-| para contar | `limite: 1` (cuenta con `total_disponible`) |
-| para leer | `limite: 50` e `incluir_descripcion: true` (trae `descripcion`, el objeto completo; sin esto, `objeto` llega cortado en 200 caracteres) |
-| por cortes, o lo nuevo | `desde` y `hasta`, fechas de publicación `AAAA-MM-DD` |
+| para contar | `solo_resumen: true` (trae `total_disponible` y el `resumen`, sin procesos) |
+| para leer | `limite: 50` e `incluir_descripcion: true` (trae `descripcion`, el objeto completo; sin esto, `objeto` llega cortado en 200 caracteres), y `desplazamiento` para cada página |
+| lo nuevo, o un recorte por semanas | `desde` (y `hasta`), fechas de publicación `AAAA-MM-DD` |
 
 No pases argumentos vacíos o `null`. **Nunca** `frases_incluir`, `frases_excluir`, `texto` ni `tipo_contrato`: un radar no filtra por palabras ni por tipo de contrato.
 
-**Lectura por cortes.** El servidor ordena por cierre y corta en 50, sin páginas. Para leer más de 50, se pide por fechas de publicación: cortes de los últimos 90 días (lo que cubre el servidor por defecto), cada uno con 50 o menos, unidos sin repetir ids. Máximo 16 llamadas (600 procesos).
+**Lectura por páginas.** El servidor ordena por cierre más cercano, con desempate por id, así que con los mismos filtros el orden es siempre el mismo. Cada llamada trae hasta `limite` procesos a partir de `desplazamiento` (0, 50, 100…) y dice dónde seguir en `siguiente_desplazamiento`, que es `null` en la última página. Con descripción, no pidas más de 50 por llamada: la respuesta pesa demasiado. Se unen sin repetir ids.
+
+**El resumen.** Con `solo_resumen: true` (o cuando una página no trae todo) la respuesta incluye `resumen`: `por_departamento` (`{departamento, total}`), `sin_departamento` y `por_semana_de_publicacion` (`{desde, hasta, total}`, la más reciente primero). Cada lista suma `total_disponible`. Los valores sirven tal cual como filtros. Un departamento de relleno (`No Definido`) cuenta como sin departamento: no lo nombres como departamento.
 
 ## Perfil de la empresa
 
