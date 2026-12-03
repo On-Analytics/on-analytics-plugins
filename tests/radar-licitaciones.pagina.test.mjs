@@ -215,5 +215,7 @@ test("Radar leído por Claude sin coincidencias: lo dice sin parecer un error", 
     assert.deepEqual(errors, []);
     const b = [...d.querySelectorAll("#radars article.card")][1];
     assert.match(text(b), /Ninguno de los procesos abiertos revisados encaja con lo que buscas/);
+    assert.match(text(b), /qué licitaciones nuevas hay/, "dice cómo ver lo nuevo");
+    assert.doesNotMatch(text(b), /te avisará/, "nada le llega solo al usuario: no prometas avisos");
   } finally { close(); }
 });
