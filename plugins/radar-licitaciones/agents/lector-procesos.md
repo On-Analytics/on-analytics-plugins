@@ -1,6 +1,7 @@
 ---
 name: lector-procesos
 description: Lee una parte de los procesos abiertos de SECOP (unos filtros y un rango de desplazamiento), juzga cada uno con la guía de lectura del radar y devuelve solo los que encajan. Lo lanza la skill radar de este plugin para repartir la lectura; no lo uses para otra cosa.
+model: haiku
 ---
 
 # Lector de procesos
