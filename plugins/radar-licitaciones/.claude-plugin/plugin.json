@@ -1,6 +1,6 @@
 {
   "name": "radar-licitaciones",
-  "version": "0.1.36",
+  "version": "0.1.38",
   "description": "Radar de licitaciones de SECOP: perfil de la empresa, radares de procesos abiertos y seguimiento de procesos, en una página propia que Claude crea y actualiza desde el chat.",
   "author": {
     "name": "On Analytics"

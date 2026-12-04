@@ -191,10 +191,10 @@ test("Radar leído por Claude: busca, nivel y motivo, orden por nivel y luego ci
     const ids = [...b.querySelectorAll(".res .pid")].map((x) => x.textContent);
     assert.deepEqual(ids, ["CO1.REQ.ALTA.PRONTO", "CO1.REQ.ALTA.TARDE", "CO1.REQ.MEDIA.PRONTO"], "primero el nivel, luego el cierre");
     const first = b.querySelector(".res-item");
-    assert.match(text(first.querySelector(".tier.alta")), /^Encaja$/);
+    assert.match(text(first.querySelector(".tier.alta")), /^Relevancia alta$/);
     assert.match(text(first.querySelector(".why")), /Por qué, según Claude: Soporte técnico/);
     assert.match(text(first.querySelector(".res-meta")), /Cauca/, "cada proceso muestra su departamento");
-    assert.match(text(b.querySelectorAll(".res-item")[2].querySelector(".tier.media")), /Encaja en parte/);
+    assert.match(text(b.querySelectorAll(".res-item")[2].querySelector(".tier.media")), /Relevancia media/);
     assert.match(text(b), /Claude leyó 111 procesos abiertos y guardó 3 que encajan/);
   } finally { close(); }
   const plegado = await render({ tab: "radar", open: { rB: false }, tweak });
@@ -217,5 +217,104 @@ test("Radar leído por Claude sin coincidencias: lo dice sin parecer un error", 
     assert.match(text(b), /Ninguno de los procesos abiertos revisados encaja con lo que buscas/);
     assert.match(text(b), /qué licitaciones nuevas hay/, "dice cómo ver lo nuevo");
     assert.doesNotMatch(text(b), /te avisará/, "nada le llega solo al usuario: no prometas avisos");
+  } finally { close(); }
+});
+
+// ---- Mejoras de la página (0.1.38): tarjeta, filtros, pestañas, "ver más", accesibilidad ----
+const click = (el) => el.dispatchEvent(new el.ownerDocument.defaultView.MouseEvent("click", { bubbles: true }));
+const filtrable = (cols) => {
+  const it = (id, extra) => Object.assign({ id, entidad: "ENT " + id, objeto: "OBJ " + id, valor: 2500000000, modalidad: "Licitación pública",
+    url: "https://community.secop.gov.co/" + id, estado: "Publicado", fase: "Presentación de ofertas", cierre: FUTURE, departamento: "Antioquia" }, extra);
+  cols.radars[1].data = { name: "Radar B", createdAt: "2026-01-02T00:00:00Z", busco: "x", seen: [] };
+  cols.radarResults[1].data = { total: 4, revisados: 50, datosAl: "2026-01-01T08:00:00", items: [
+    it("CO1.REQ.F1", { relevancia: "alta", motivo: "m1" }),
+    it("CO1.REQ.F2", { relevancia: "media", departamento: "Boyacá", fase: "Presentación de observaciones" }),
+    it("CO1.REQ.F3", { relevancia: "media", departamento: "Boyacá" }),
+    it("CO1.REQ.F4", { relevancia: "alta", departamento: "Cauca" }),
+  ] };
+};
+
+test("Tarjeta: el objeto va primero, luego la entidad y el motivo; un solo cierre y valor compacto", async () => {
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak: filtrable });
+  try {
+    assert.deepEqual(errors, []);
+    const item = [...d.querySelectorAll("#radars article.card")][1].querySelector(".res-item");
+    const kids = [...item.children].map((c) => c.className.split(" ")[0]);
+    assert.deepEqual(kids.slice(0, 3), ["obj", "ent", "why"], "objeto, entidad y motivo, en ese orden");
+    assert.match(text(item.querySelector(".chips")), /Nuevo/);
+    assert.match(text(item.querySelector(".closes")), /^Cierra en \d+ días · /, "el cierre va una sola vez, con su fecha");
+    assert.doesNotMatch(text(item.querySelector(".res-meta")), /Cierre/, "la fecha de cierre ya no se repite en la línea de datos");
+    assert.match(text(item.querySelector(".res-meta")), /\$2\.500 M/, "valor compacto");
+    assert.match(item.querySelector(".res-meta span").getAttribute("title"), /2\.500\.000\.000/, "el valor completo va en el título");
+    assert.equal(d.querySelectorAll("[style]").length, 0, "sin estilos en línea");
+  } finally { close(); }
+});
+
+test("Filtros del radar: por relevancia, fase y departamento, sin escribir en la base de datos", async () => {
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak: filtrable });
+  try {
+    assert.deepEqual(errors, []);
+    const b = () => [...d.querySelectorAll("#radars article.card")][1];
+    const ids = () => [...b().querySelectorAll(".res .pid")].map((x) => x.textContent);
+    assert.equal(ids().length, 4);
+    const chip = (label) => [...b().querySelectorAll(".fchip")].find((x) => text(x).startsWith(label));
+    assert.ok(chip("Alta") && chip("Media"), "grupo de relevancia");
+    assert.ok(chip("Boyacá") && chip("Antioquia") && chip("Cauca"), "grupo de departamento");
+    click(chip("Media"));
+    assert.deepEqual(ids().sort(), ["CO1.REQ.F2", "CO1.REQ.F3"]);
+    assert.equal(chip("Media").getAttribute("aria-pressed"), "true");
+    click(chip("Presentación de observaciones"));
+    assert.deepEqual(ids(), ["CO1.REQ.F2"], "los grupos se combinan con Y");
+    click(chip("Cauca"));
+    assert.match(text(b()), /Ningún proceso cumple estos filtros/);
+    click([...b().querySelectorAll(".btn")].find((x) => /Quitar filtros/.test(text(x))));
+    assert.equal(ids().length, 4, "quitar filtros los devuelve todos");
+    assert.match(text(b().querySelector(".badge-new")), /4 nuevos/, "el contador de nuevos no depende del filtro");
+  } finally { close(); }
+});
+
+test("Filtros: solo aparecen los grupos con dos o más valores y solo con 3+ procesos", async () => {
+  const { d, errors, close } = await render({ tab: "radar", open: { rA: true, rB: true } });
+  try {
+    assert.deepEqual(errors, []);
+    const [a, bb] = [...d.querySelectorAll("#radars article.card")];
+    assert.equal(bb.querySelector(".fbar"), null, "un radar con un solo proceso no tiene filtros");
+    assert.ok(a.querySelector(".fbar"), "Radar A tiene 3 procesos abiertos");
+    assert.equal(a.querySelectorAll('.fgroup[aria-label="Departamento"]').length, 0, "un solo departamento no es un grupo");
+    assert.ok(a.querySelector('.fgroup[aria-label="Fase"]'), "dos fases distintas sí");
+  } finally { close(); }
+});
+
+test("Lista larga: 25 a la vez con «Ver más»", async () => {
+  const tweak = (cols) => {
+    const items = Array.from({ length: 60 }, (_, i) => ({ id: "CO1.REQ.L" + i, entidad: "E", objeto: "O" + i, cierre: FUTURE, valor: 5,
+      url: "https://community.secop.gov.co/L" + i, estado: "Publicado", fase: "Presentación de ofertas" }));
+    cols.radarResults[1].data = { total: 60, datosAl: "2026-01-01T08:00:00", items };
+  };
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak });
+  try {
+    assert.deepEqual(errors, []);
+    const b = () => [...d.querySelectorAll("#radars article.card")][1];
+    assert.equal(b().querySelectorAll(".res-item").length, 25);
+    const more = b().querySelector(".more");
+    assert.match(text(more), /Ver 25 más \(quedan 35\)/);
+    click(more);
+    assert.equal(b().querySelectorAll(".res-item").length, 50);
+    assert.match(text(b().querySelector(".more")), /Ver 10 más \(quedan 10\)/);
+  } finally { close(); }
+});
+
+test("Pestañas: avisan de lo nuevo y se manejan con el teclado", async () => {
+  const { d, errors, close } = await render({ tab: "radar", open: { rA: true } });
+  try {
+    assert.deepEqual(errors, []);
+    assert.match(text(d.querySelector("#tab-radar .tabn")), /2 nuevos/, "NUEVO de Radar A y SOLO.RADAR de Radar B; el cerrado y el visto no cuentan");
+    assert.match(text(d.querySelector("#tab-watch .tabn")), /1 cambio/);
+    assert.equal(d.querySelector("#tab-radar").getAttribute("aria-controls"), "panel-radar");
+    assert.equal(d.querySelector("#panel-radar").getAttribute("role"), "tabpanel");
+    assert.equal(d.querySelector("#tab-watch").tabIndex, -1, "solo la pestaña activa entra en el orden de tabulación");
+    d.querySelector(".tabs").dispatchEvent(new d.defaultView.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    assert.equal(d.querySelector("#tab-watch").getAttribute("aria-selected"), "true");
+    assert.equal(d.querySelector("#panel-watch").hidden, false);
   } finally { close(); }
 });
