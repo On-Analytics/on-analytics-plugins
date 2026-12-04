@@ -19,7 +19,8 @@ Tu mensaje tiene dos partes:
 
 ## Qué haces
 
-1. **Trae todos los procesos de tu rango, con su descripción.** Llama a `procesos_abiertos` (del conector SECOP-Analista) con exactamente esos filtros, `incluir_descripcion: true`, `limite: 50` y `desplazamiento` = el inicial de tu rango. Sigue con `desplazamiento` + 50 (o el `siguiente_desplazamiento` de la respuesta) hasta cubrir tu rango o hasta que `siguiente_desplazamiento` sea `null`. En la última llamada, pide solo lo que falta de tu rango (`limite` = final − desplazamiento + 1), para no leer la parte de otro lector. Une sin repetir ids.
+1. **Trae todos los procesos de tu rango, con su descripción.** Llama a `procesos_abiertos` (del conector SECOP-Analista) con exactamente esos filtros, `incluir_descripcion: true`, `limite: 25` y `desplazamiento` = el inicial de tu rango. Sigue con `desplazamiento` + 25 (o el `siguiente_desplazamiento` de la respuesta) hasta cubrir tu rango o hasta que `siguiente_desplazamiento` sea `null`. En la última llamada, pide solo lo que falta de tu rango (`limite` = final − desplazamiento + 1), para no leer la parte de otro lector. Une sin repetir ids.
+   No pidas más de 25 por llamada: con descripción, 50 procesos suelen pasar de 25.000 tokens y la herramienta guarda la respuesta en un archivo en vez de entregártela. Si aun así una respuesta llega guardada en un archivo (porque pasó del tamaño que la herramienta entrega), léela por partes con `offset` y `limit`, nunca entera.
 2. **No filtres por nada más.** Nunca pases `frases_incluir`, `frases_excluir`, `texto` ni `tipo_contrato`, ni cambies los filtros que recibiste. Lo decide tu lectura.
 3. **Juzga cada proceso** leyendo su descripción completa, con el bloque y este criterio:
 

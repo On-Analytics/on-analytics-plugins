@@ -122,3 +122,12 @@ test("toda búsqueda se guarda: resumen con la página, reporte completo solo si
   assert.match(skill, /^## Sin página$/m);
   assert.match(skill, /^## El reporte completo$/m);
 });
+
+test("con descripción se lee de a 25, y una respuesta guardada en archivo se lee por partes", () => {
+  for (const f of ["skills/radar/SKILL.md", "agents/lector-procesos.md", "skills/radar/references/esquema.md"]) {
+    const t = read(f);
+    assert.match(t, /`limite: 25`/, `${f}: páginas de 25`);
+    assert.doesNotMatch(t, /`limite: 50`/, `${f}: con 50 la respuesta pasa del tamaño que entrega la herramienta`);
+    assert.match(t, /`offset` y `limit`, nunca entera/, `${f}: respaldo si la respuesta llega en un archivo`);
+  }
+});

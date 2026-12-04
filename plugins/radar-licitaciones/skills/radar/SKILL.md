@@ -184,7 +184,7 @@ Así se arman los resultados de un radar o de una búsqueda: al crearlo, al camb
 
 ### Leer tú
 
-Por cada departamento (o una vez para todo el país): `procesos_abiertos` con los filtros del radar, `incluir_descripcion: true`, `limite: 50` y `desplazamiento: 0`. Sigue con el `siguiente_desplazamiento` que devuelve cada respuesta hasta que sea `null` o llegues al tope. Une sin repetir ids.
+Por cada departamento (o una vez para todo el país): `procesos_abiertos` con los filtros del radar, `incluir_descripcion: true`, `limite: 25` y `desplazamiento: 0`. Sigue con el `siguiente_desplazamiento` que devuelve cada respuesta hasta que sea `null` o llegues al tope. Une sin repetir ids. Con más de 25 por llamada, la respuesta puede pasar del tamaño que la herramienta entrega. Si aun así una respuesta llega guardada en un archivo (porque pasó del tamaño que la herramienta entrega), léela por partes con `offset` y `limit`, nunca entera.
 
 ### Leer con lectores
 
