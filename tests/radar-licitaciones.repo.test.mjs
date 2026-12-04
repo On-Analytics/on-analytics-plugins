@@ -70,14 +70,14 @@ test("la lectura va por páginas con desplazamiento, no por cortes de fecha", ()
   assert.match(skill, /\*\*tope es 3\.000\*\*/, "tope de 3.000 con lectores");
 });
 
-test("«Encaja» (alta) se distingue de la fase «Presentación de ofertas»", () => {
+test("«Relevancia alta» se distingue de la fase «Presentación de ofertas»", () => {
   const css = read("skills/instalar/assets/pagina.html");
   const regla = (sel) => {
     const m = new RegExp(sel.replace(/\./g, "\.") + "\{([^}]*)\}").exec(css);
     assert.ok(m, `falta la regla ${sel}`);
     return m[1].replace(/\s/g, "");
   };
-  assert.notEqual(regla(".tier.alta"), regla(".fase.oferta"), "el chip «Encaja» no puede verse igual que la fase de ofertas");
+  assert.notEqual(regla(".tier.alta"), regla(".fase.oferta"), "el chip «Relevancia alta» no puede verse igual que la fase de ofertas");
   assert.notEqual(regla(".tier.alta"), regla(".tier.media"));
 });
 
