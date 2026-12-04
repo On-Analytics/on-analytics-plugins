@@ -95,12 +95,12 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 | `vmin` | `valor_minimo` |
 | `vmax` | `valor_maximo` |
 | para contar | `solo_resumen: true` (trae `total_disponible` y el `resumen`, sin procesos) |
-| para leer | `limite: 50` e `incluir_descripcion: true` (trae `descripcion`, el objeto completo; sin esto, `objeto` llega cortado en 200 caracteres), y `desplazamiento` para cada página |
+| para leer | `limite: 25` e `incluir_descripcion: true` (trae `descripcion`, el objeto completo; sin esto, `objeto` llega cortado en 200 caracteres), y `desplazamiento` para cada página |
 | lo nuevo, o un recorte por semanas | `desde` (y `hasta`), fechas de publicación `AAAA-MM-DD` |
 
 No pases argumentos vacíos o `null`. **Nunca** `frases_incluir`, `frases_excluir`, `texto` ni `tipo_contrato`: un radar no filtra por palabras ni por tipo de contrato.
 
-**Lectura por páginas.** El servidor ordena por cierre más cercano, con desempate por id, así que con los mismos filtros el orden es siempre el mismo. Cada llamada trae hasta `limite` procesos a partir de `desplazamiento` (0, 50, 100…) y dice dónde seguir en `siguiente_desplazamiento`, que es `null` en la última página. Con descripción, no pidas más de 50 por llamada: la respuesta pesa demasiado. Se unen sin repetir ids.
+**Lectura por páginas.** El servidor ordena por cierre más cercano, con desempate por id, así que con los mismos filtros el orden es siempre el mismo. Cada llamada trae hasta `limite` procesos a partir de `desplazamiento` (0, 25, 50…) y dice dónde seguir en `siguiente_desplazamiento`, que es `null` en la última página. **Con descripción, pide 25 por llamada.** Con 50, la respuesta suele pasar de 25.000 tokens (las descripciones largas, como las de obra, pesan mucho) y la herramienta la guarda en un archivo en vez de entregarla. Si aun así una respuesta llega guardada en un archivo (porque pasó del tamaño que la herramienta entrega), léela por partes con `offset` y `limit`, nunca entera. Se unen sin repetir ids.
 
 **El resumen.** Con `solo_resumen: true` (o cuando una página no trae todo) la respuesta incluye `resumen`: `por_departamento` (`{departamento, total}`), `sin_departamento` y `por_semana_de_publicacion` (`{desde, hasta, total}`, la más reciente primero). Cada lista suma `total_disponible`. Los valores sirven tal cual como filtros. Un departamento de relleno (`No Definido`) cuenta como sin departamento: no lo nombres como departamento.
 
