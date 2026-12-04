@@ -13,6 +13,9 @@ permissions:
 jobs:
   validar:
     runs-on: ubuntu-latest
+    # Una corrida normal tarda menos de un minuto. Si GitHub la deja trabada, falla sola
+    # a los 10 minutos y se puede relanzar, en vez de quedar colgada hasta 6 horas.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
