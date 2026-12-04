@@ -134,11 +134,12 @@ test("con descripción se lee de a 25, y una respuesta guardada en archivo se le
 
 test("el lector juzga página por página y da un veredicto por cada id", () => {
   const agente = read("agents/lector-procesos.md");
-  assert.match(agente, /antes de la siguiente/, "juzga cada página antes de pedir la siguiente");
+  assert.match(agente, /no llames a la siguiente página hasta haber escrito, para cada id de esta página/, "regla dura: veredictos antes de la siguiente llamada");
+  assert.match(agente, /nada de resúmenes como «todo baja»/);
   assert.match(agente, /"veredictos":/, "devuelve veredictos");
   assert.match(agente, /un nivel por cada id que leíste/);
   assert.match(agente, /`revisados`: cuántos ids hay en `veredictos`/);
   const skill = read("skills/radar/SKILL.md");
-  assert.match(skill, /Juzga cada página antes de pedir la siguiente/, "también cuando Claude lee solo");
+  assert.match(skill, /No pidas la siguiente página hasta haber escrito, para cada id de esta, su nivel/, "también cuando Claude lee solo");
   assert.match(skill, /cada id de `items` esté en `veredictos` con el mismo nivel/, "la conversación principal comprueba los veredictos");
 });
