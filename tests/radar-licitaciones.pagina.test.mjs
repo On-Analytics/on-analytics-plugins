@@ -318,3 +318,19 @@ test("Pestañas: avisan de lo nuevo y se manejan con el teclado", async () => {
     assert.equal(d.querySelector("#panel-watch").hidden, false);
   } finally { close(); }
 });
+
+test("Sin novedades, las pestañas y el encabezado no muestran la palabra «null»", async () => {
+  const tweak = (cols) => { cols.radars.forEach((r) => { r.data.seen = ["CO1.REQ.CON.ESTADO", "CO1.REQ.VISTO", "CO1.REQ.NUEVO", "CO1.REQ.SOLO.RADAR"]; }); };
+  const { d, errors, close } = await render({ tab: "radar", tweak });
+  try {
+    assert.deepEqual(errors, []);
+    assert.equal(text(d.querySelector("#tab-radar")), "Radar", "sin nuevos, la pestaña dice solo «Radar»");
+    assert.equal(text(d.querySelector("#tab-watch")).replace(/ \d+ cambios?$/, ""), "Mis procesos");
+    assert.doesNotMatch(text(d.querySelector("#app")), /null|undefined/, "ningún «null» en pantalla");
+  } finally { close(); }
+  const vacio = await render({ tab: "radar", tweak: (cols) => { cols.radars = []; cols.radarResults = []; } });
+  try {
+    assert.equal(text(vacio.d.querySelector("#tab-radar")), "Radar");
+    assert.doesNotMatch(text(vacio.d.querySelector("#app")), /null|undefined/, "ningún «null» en un entorno vacío");
+  } finally { vacio.close(); }
+});

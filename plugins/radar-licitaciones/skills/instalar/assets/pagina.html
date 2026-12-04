@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.38">
+<meta name="radar-licitaciones-version" content="0.1.39">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos. The page only reads its db; Claude writes it from the chat. */
@@ -230,6 +230,8 @@ function h(tag, props){
   (function add(list){ list.forEach(function(c){ if(c==null||c===false) return; if(Array.isArray(c)) return add(c); el.append(c.nodeType?c:document.createTextNode(String(c))); }); })(kids);
   return el;
 }
+/* replaceChildren turns null into the text "null": drop empty children first. */
+function fill(el){ el.replaceChildren.apply(el,Array.prototype.slice.call(arguments,1).filter(function(c){return c!=null&&c!==false;})); }
 function setMsg(t,err){ var m=$(S.tab==="radar"?"#rmsg":"#msg"); m.textContent=t||""; m.className="msg"+(err?" err":""); }
 /* Any date-ish value to epoch ms. Values without a timezone are UTC, as the SECOP data is stored. */
 function ts(v){
@@ -376,7 +378,7 @@ function renderFresh(){
   var parts=[];
   if(!isNaN(last)) parts.push("Actualizado "+ago(last));
   if(warn) parts.push(String(warn));
-  hint.replaceChildren(
+  fill(hint,
     parts.length?h("span",null,parts.join(" · ")):null,
     sayLine(S.tab==="radar"?SAY.radar:SAY.watch,"Para actualizar, dile a Claude: "));
 }
@@ -715,8 +717,8 @@ function renderTabs(){
     (res&&Array.isArray(res.items)?res.items:[]).forEach(function(x){ if(x&&x.id&&!(daysTo(x.cierre)<0)&&!seen.has(x.id)) nR++; });
   });
   var nW=allEvents().filter(function(e){return e.isNew}).length;
-  $("#tab-radar").replaceChildren("Radar",nR?h("span",{class:"tabn"},nR===1?"1 nuevo":nR+" nuevos"):null);
-  $("#tab-watch").replaceChildren("Mis procesos",nW?h("span",{class:"tabn"},nW===1?"1 cambio":nW+" cambios"):null);
+  fill($("#tab-radar"),"Radar",nR?" ":null,nR?h("span",{class:"tabn"},nR===1?"1 nuevo":nR+" nuevos"):null);
+  fill($("#tab-watch"),"Mis procesos",nW?" ":null,nW?h("span",{class:"tabn"},nW===1?"1 cambio":nW+" cambios"):null);
 }
 function render(){ renderFresh(); renderTabs(); renderRadar(); renderWatch(); renderFeed(); }
 
