@@ -131,3 +131,14 @@ test("con descripción se lee de a 25, y una respuesta guardada en archivo se le
     assert.match(t, /`offset` y `limit`, nunca entera/, `${f}: respaldo si la respuesta llega en un archivo`);
   }
 });
+
+test("el lector juzga página por página y da un veredicto por cada id", () => {
+  const agente = read("agents/lector-procesos.md");
+  assert.match(agente, /antes de la siguiente/, "juzga cada página antes de pedir la siguiente");
+  assert.match(agente, /"veredictos":/, "devuelve veredictos");
+  assert.match(agente, /un nivel por cada id que leíste/);
+  assert.match(agente, /`revisados`: cuántos ids hay en `veredictos`/);
+  const skill = read("skills/radar/SKILL.md");
+  assert.match(skill, /Juzga cada página antes de pedir la siguiente/, "también cuando Claude lee solo");
+  assert.match(skill, /cada id de `items` esté en `veredictos` con el mismo nivel/, "la conversación principal comprueba los veredictos");
+});

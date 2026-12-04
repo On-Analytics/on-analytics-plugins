@@ -184,7 +184,7 @@ Así se arman los resultados de un radar o de una búsqueda: al crearlo, al camb
 
 ### Leer tú
 
-Por cada departamento (o una vez para todo el país): `procesos_abiertos` con los filtros del radar, `incluir_descripcion: true`, `limite: 25` y `desplazamiento: 0`. Sigue con el `siguiente_desplazamiento` que devuelve cada respuesta hasta que sea `null` o llegues al tope. Une sin repetir ids. Con más de 25 por llamada, la respuesta puede pasar del tamaño que la herramienta entrega. Si aun así una respuesta llega guardada en un archivo (porque pasó del tamaño que la herramienta entrega), léela por partes con `offset` y `limit`, nunca entera.
+Por cada departamento (o una vez para todo el país): `procesos_abiertos` con los filtros del radar, `incluir_descripcion: true`, `limite: 25` y `desplazamiento: 0`. Sigue con el `siguiente_desplazamiento` que devuelve cada respuesta hasta que sea `null` o llegues al tope. Une sin repetir ids. **Juzga cada página antes de pedir la siguiente**: un nivel para cada proceso de la página, con el criterio de «La guía de lectura», y no 150 descripciones de golpe al final. Con más de 25 por llamada, la respuesta puede pasar del tamaño que la herramienta entrega. Si aun así una respuesta llega guardada en un archivo (porque pasó del tamaño que la herramienta entrega), léela por partes con `offset` y `limit`, nunca entera.
 
 ### Leer con lectores
 
@@ -197,7 +197,7 @@ Cada lector es un subagente con su propia memoria: lee su parte y te devuelve so
 
    No agregues indicaciones propias a ningún lector.
 3. **Espera a todos** antes de responder. Mientras haya lectores trabajando, no le escribas al usuario.
-4. **Une** lo que devuelven sin repetir ids. Cada lector devuelve en `busco` la línea «Lo que hace» que recibió y en `ejemplos_recibidos` cuántos ejemplos venían: si no coinciden con tu bloque, relanza esa parte con el bloque correcto. Si una parte devuelve `revisados` menor que `esperados`, relánzala una vez. Si vuelve a quedar corta, el número real va en la línea de cobertura.
+4. **Une** lo que devuelven sin repetir ids. Cada lector devuelve en `busco` la línea «Lo que hace» que recibió y en `ejemplos_recibidos` cuántos ejemplos venían: si no coinciden con tu bloque, relanza esa parte con el bloque correcto. Comprueba también que `veredictos` tenga un nivel por cada proceso leído: que `revisados` sea su número de ids, y que cada id de `items` esté en `veredictos` con el mismo nivel. Si no, relanza esa parte. Si una parte devuelve `revisados` menor que `esperados`, relánzala una vez. `veredictos` no se guarda: sirve para comprobar la lectura y, en esta conversación, para responder por qué un proceso no salió. Si vuelve a quedar corta, el número real va en la línea de cobertura.
 
 ## Cambiar un radar
 
