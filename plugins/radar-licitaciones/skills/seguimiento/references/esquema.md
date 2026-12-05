@@ -108,7 +108,7 @@ No pases argumentos vacíos o `null`. **Nunca** `frases_incluir`, `frases_exclui
 
 ### `perfil/empresa` — lo que el usuario ofrece y puede ofertar (un solo documento)
 
-Lo escribe la skill `perfil`, y la skill `radar` cuando aprende algo de la oferta al crear o cambiar un radar. La página no lo muestra ni lo escribe. Es la base para crear radares y para ordenar sus resultados; no es un filtro por sí mismo.
+Lo escribe la skill `perfil`, y la skill `radar` cuando aprende algo de la oferta al crear o cambiar un radar. La página lo muestra en la pestaña «Perfil», solo de lectura: no lo escribe, y solo pinta los campos que tienen dato. Es la base para crear radares y para ordenar sus resultados; no es un filtro por sí mismo.
 
 | Campo | Tipo | Notas |
 |---|---|---|
