@@ -27,7 +27,7 @@ Contratación pública de Colombia (SECOP). Una página privada, «Radar de Lici
 
 - **Radar:** búsquedas guardadas de procesos abiertos (hasta 5), una por departamento. Claude lee la descripción de cada proceso abierto, guarda los que encajan con lo que ofrece el usuario (con el porqué) y en cada actualización dice cuáles son nuevos.
 - **Mis procesos:** procesos concretos que el usuario sigue. Claude los actualiza y dice qué cambió.
-- **Perfil de la empresa:** qué ofrece, dónde trabaja, tamaño de contratos, experiencia y certificaciones. Claude lo arma con lo que dice el usuario o con sus contratos en SECOP (por NIT) y lo usa para crear radares y ordenar resultados.
+- **Perfil de la empresa:** qué ofrece, dónde trabaja, tamaño de contratos, experiencia y certificaciones. Claude lo arma con lo que dice el usuario o con sus contratos en SECOP (por NIT) y lo usa para crear radares y ordenar resultados. La página lo muestra en una pestaña «Perfil», solo de lectura: se cambia desde el chat.
 
 La página no consulta SECOP: solo muestra lo que Claude guarda en su base de datos.
 

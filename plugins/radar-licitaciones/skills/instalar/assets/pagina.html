@@ -1,9 +1,9 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.40">
+<meta name="radar-licitaciones-version" content="0.1.41">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos. The page only reads its db; Claude writes it from the chat. */
+/* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos / Perfil. The page only reads its db (the profile tab is read-only); Claude writes it from the chat. */
 :root{
   --bg:#F2F5F4; --surface:#FFFFFF; --ink:#14201E; --muted:#55645F; --line:#D8E0DD;
   --accent:#0B6B5D; --accent-ink:#FFFFFF; --accent-soft:#E1F1EE;
@@ -133,6 +133,10 @@ dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tabn{margin-left:8px;font-size:.72rem;font-weight:600;border-radius:99px;padding:1px 8px;background:var(--new-bg);color:var(--new)}
 .busco{margin:0;font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
 .busco b{color:var(--ink);font-weight:600}
+.pfield{display:flex;flex-direction:column;gap:6px;min-width:0}
+.plabel{font-size:.72rem;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.plist{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.ptext{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 
 .feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .feed li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -160,7 +164,7 @@ dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   <header>
     <div>
       <h1>Radar de Licitaciones</h1>
-      <p>Procesos abiertos de SECOP que coinciden con tus radares, y los procesos que sigues. Para crear, cambiar o actualizar, habla con Claude.</p>
+      <p>Procesos abiertos de SECOP que coinciden con tus radares, los procesos que sigues y el perfil de tu empresa. Para crear, cambiar o actualizar, habla con Claude.</p>
     </div>
     <div class="fresh" id="fresh" aria-live="polite">
       <div class="fresh-line"><span class="dot"></span><span id="fresh-txt">Conectando…</span></div>
@@ -174,6 +178,7 @@ dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
     <div class="tabs" role="tablist" aria-label="Secciones">
       <button class="tab" id="tab-radar" role="tab" type="button" aria-selected="true" aria-controls="panel-radar">Radar</button>
       <button class="tab" id="tab-watch" role="tab" type="button" aria-selected="false" aria-controls="panel-watch" tabindex="-1">Mis procesos</button>
+      <button class="tab" id="tab-perfil" role="tab" type="button" aria-selected="false" aria-controls="panel-perfil" tabindex="-1">Perfil</button>
     </div>
 
     <div id="panel-radar" class="panel" role="tabpanel" aria-labelledby="tab-radar">
@@ -205,6 +210,13 @@ dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
         </section>
       </div>
     </div>
+
+    <div id="panel-perfil" class="panel" role="tabpanel" aria-labelledby="tab-perfil" hidden>
+      <div class="sec-head"><h2>Perfil de tu empresa</h2></div>
+      <p class="ent">Lo que Claude sabe de tu empresa. Lo usa para crear radares y ordenar sus resultados. Para crearlo, cambiarlo o borrarlo, díselo a Claude.</p>
+      <p class="msg" id="pmsg" role="status" aria-live="polite"></p>
+      <div class="col" id="perfil"></div>
+    </div>
   </div>
 </div>
 
@@ -215,9 +227,10 @@ dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
    the page only reads it, plus one small write of its own: the watchlist (follow / unfollow), keeping lastSeen as it is.
    What counts as seen (radar "seen" ids, watchlist lastSeen) is Claude's alone: new for one refresh, seen on the next. */
 var MAX_WATCH = 30, MAX_RADARS = 5, MAX_SEEN = 500, STALE_MS = 24*60*60*1000;
-var SAY = {radar:"actualiza mi radar", watch:"actualiza mis procesos", crear:"crea un radar de licitaciones"};
+var SAY = {radar:"actualiza mi radar", watch:"actualiza mis procesos", crear:"crea un radar de licitaciones", perfil:"actualiza mi perfil", perfilCrear:"crea el perfil de mi empresa"};
+var TABS = ["radar","watch","perfil"];
 var S = { list:[], lastSeen:null, procs:new Map(), subs:new Map(), meta:null, cfgLoaded:false,
-          radars:[], rres:new Map(), tab:"radar" };
+          radars:[], rres:new Map(), perfil:null, perfilLoaded:false, perfilErr:false, tab:"radar" };
 var db=null, cfgRef=null;
 
 function $(s){return document.querySelector(s)}
@@ -232,7 +245,7 @@ function h(tag, props){
 }
 /* replaceChildren turns null into the text "null": drop empty children first. */
 function fill(el){ el.replaceChildren.apply(el,Array.prototype.slice.call(arguments,1).filter(function(c){return c!=null&&c!==false;})); }
-function setMsg(t,err){ var m=$(S.tab==="radar"?"#rmsg":"#msg"); m.textContent=t||""; m.className="msg"+(err?" err":""); }
+function setMsg(t,err){ var m=$(S.tab==="radar"?"#rmsg":S.tab==="watch"?"#msg":"#pmsg"); m.textContent=t||""; m.className="msg"+(err?" err":""); }
 /* Any date-ish value to epoch ms. Values without a timezone are UTC, as the SECOP data is stored. */
 function ts(v){
   if(v==null||v==="") return NaN;
@@ -365,6 +378,14 @@ function syncSubs(){
 function renderFresh(){
   var box=$("#fresh"), t=$("#fresh-txt"), hint=$("#hint");
   var asOf=null, last=NaN, warn=null;
+  if(S.tab==="perfil"){
+    var pu=S.perfil?ts(S.perfil.updatedAt):NaN;
+    box.className="fresh";
+    if(!isNaN(pu)) t.replaceChildren("Perfil actualizado ",h("b",null,fmtDate(pu,true)));
+    else t.textContent=S.perfilLoaded?(S.perfil?"Perfil guardado":"Sin perfil todavía"):"Conectando…";
+    fill(hint,sayLine(SAY.perfil,"Para cambiarlo, dile a Claude: "));
+    return;
+  }
   if(S.tab==="radar"){
     S.rres.forEach(function(v){ if(v&&v.datosAl&&(!asOf||ts(v.datosAl)>ts(asOf))) asOf=v.datosAl; });
     S.radars.forEach(function(r){ var x=ts(r.lastRun); if(!isNaN(x)&&(isNaN(last)||x>last)) last=x; });
@@ -576,6 +597,57 @@ function renderRadar(){
   S.radars.forEach(function(r){ box.append(radarCard(r)); });
 }
 
+/* ---------- render: perfil (read-only: Claude writes it from the chat) ---------- */
+function strs(v){ return Array.isArray(v)?v.filter(function(x){return typeof x==="string"&&x.trim();}).map(function(x){return x.trim();}):[]; }
+function pfield(label,body){ return body?h("div",{class:"pfield"},h("h3",{class:"plabel"},label),body):null; }
+function plist(a){ return a.length?h("ul",{class:"plist"},a.map(function(x){return h("li",null,x);})):null; }
+function pchips(a,ex){ return a.length?h("div",{class:"rfilters"},a.map(function(x){return h("span",{class:"chip"+(ex?" ex":"")},x);})):null; }
+function ptext(s){ return s?h("p",{class:"ptext"},s):null; }
+function isNum(v){ return typeof v==="number"&&isFinite(v); }
+function perfilRange(p){
+  if(isNum(p.vmin)&&isNum(p.vmax)) return "De "+fmtMoney(p.vmin)+" a "+fmtMoney(p.vmax);
+  if(isNum(p.vmin)) return "Desde "+fmtMoney(p.vmin);
+  if(isNum(p.vmax)) return "Hasta "+fmtMoney(p.vmax);
+  return "";
+}
+function perfilSecop(s){
+  if(!s||typeof s!=="object") return "";
+  var parts=[];
+  if(isNum(s.contratos)) parts.push(s.contratos===1?"1 contrato":s.contratos+" contratos");
+  if(isNum(s.valorTotal)) parts.push(fmtMoney(s.valorTotal));
+  if(s.desde&&s.hasta) parts.push(fmtDay(s.desde)+" – "+fmtDay(s.hasta));
+  if(!parts.length) return "";
+  return parts.join(" · ")+(s.datosAl?" (datos al "+fmtDate(s.datosAl)+")":"");
+}
+function renderPerfil(){
+  var box=$("#perfil"), p=S.perfil;
+  $("#pmsg").textContent=S.perfilErr?"No se pudo leer el perfil. Intenta de nuevo en unos segundos.":"";
+  $("#pmsg").className="msg"+(S.perfilErr?" err":"");
+  if(!S.perfilLoaded){ fill(box,h("p",{class:"pending"},"Cargando…")); return; }
+  if(!p||typeof p!=="object"){
+    fill(box,h("div",{class:"empty"},h("b",null,"Aún no hay perfil de tu empresa."),
+      h("p",null,"Se arma cuando buscas licitaciones y cuentas qué ofrece tu empresa, o cuando se lo pides a Claude. No es un requisito para ver licitaciones."),
+      h("p",null,sayLine(SAY.perfilCrear,"Para empezar, dile a Claude: "))));
+    return;
+  }
+  var nombre=typeof p.nombre==="string"&&p.nombre.trim()?p.nombre.trim():"", nit=p.nit!=null&&String(p.nit).trim()?String(p.nit).trim():"";
+  var fields=[
+    pfield("Qué ofrece",plist(strs(p.ofrece))),
+    pfield("Qué no hace",pchips(strs(p.noOfrece),true)),
+    pfield("Dónde trabaja",pchips(strs(p.regiones))),
+    pfield("Modalidades",pchips(strs(p.modalidades))),
+    pfield("Tamaño de contrato",ptext(perfilRange(p))),
+    pfield("Capacidad máxima",ptext(isNum(p.capacidadMax)?"Hasta "+fmtMoney(p.capacidadMax):"")),
+    pfield("Experiencia",plist(strs(p.experiencia))),
+    pfield("Certificaciones",pchips(strs(p.certificaciones))),
+    pfield("Contratos en SECOP",ptext(perfilSecop(p.secop)))
+  ].filter(Boolean);
+  fill(box,h("article",{class:"card"},
+    h("div",{class:"card-top"},h("span",{class:"rname"},nombre||"Tu empresa"),nit?h("span",{class:"pid"},"NIT "+nit):null),
+    fields.length?fields:h("p",{class:"pending"},"El perfil existe pero aún no tiene datos."),
+    h("p",{class:"pending"},"Claude solo guarda lo que tú dices o lo que muestran tus contratos en SECOP.")));
+}
+
 /* ---------- render: mis procesos ---------- */
 function allEvents(){
   var out=[], seen=ts(S.lastSeen);
@@ -720,24 +792,25 @@ function renderTabs(){
   fill($("#tab-radar"),"Radar",nR?" ":null,nR?h("span",{class:"tabn"},nR===1?"1 nuevo":nR+" nuevos"):null);
   fill($("#tab-watch"),"Mis procesos",nW?" ":null,nW?h("span",{class:"tabn"},nW===1?"1 cambio":nW+" cambios"):null);
 }
-function render(){ renderFresh(); renderTabs(); renderRadar(); renderWatch(); renderFeed(); }
+function render(){ renderFresh(); renderTabs(); renderRadar(); renderWatch(); renderFeed(); renderPerfil(); }
 
 /* ---------- tabs ---------- */
 function setTab(t){
-  S.tab=t==="watch"?"watch":"radar";
-  $("#tab-watch").setAttribute("aria-selected",String(S.tab==="watch"));
-  $("#tab-radar").setAttribute("aria-selected",String(S.tab==="radar"));
-  $("#tab-watch").tabIndex=S.tab==="watch"?0:-1; $("#tab-radar").tabIndex=S.tab==="radar"?0:-1;
-  $("#panel-watch").hidden=S.tab!=="watch"; $("#panel-radar").hidden=S.tab!=="radar";
+  S.tab=TABS.indexOf(t)>=0?t:"radar";
+  TABS.forEach(function(k){
+    var on=S.tab===k;
+    $("#tab-"+k).setAttribute("aria-selected",String(on)); $("#tab-"+k).tabIndex=on?0:-1;
+    $("#panel-"+k).hidden=!on;
+  });
   try{ localStorage.setItem("tab",S.tab); }catch(_){}
   setMsg(""); renderFresh();
 }
 function initTabs(){
-  $("#tab-watch").addEventListener("click",function(){ setTab("watch"); });
-  $("#tab-radar").addEventListener("click",function(){ setTab("radar"); });
+  TABS.forEach(function(k){ $("#tab-"+k).addEventListener("click",function(){ setTab(k); }); });
   /* Arrow keys, Home and End move between tabs, as in any tablist. */
   $(".tabs").addEventListener("keydown",function(e){
-    var k=e.key, to=k==="ArrowRight"||k==="ArrowLeft"?(S.tab==="radar"?"watch":"radar"):k==="Home"?"radar":k==="End"?"watch":null;
+    var k=e.key, i=TABS.indexOf(S.tab), n=TABS.length;
+    var to=k==="ArrowRight"?TABS[(i+1)%n]:k==="ArrowLeft"?TABS[(i+n-1)%n]:k==="Home"?TABS[0]:k==="End"?TABS[n-1]:null;
     if(!to) return; e.preventDefault(); setTab(to); $("#tab-"+to).focus();
   });
   var t="radar"; try{ t=localStorage.getItem("tab")||"radar"; }catch(_){}
@@ -770,6 +843,8 @@ async function boot(){
       .sort(function(a,b){ return String(a.createdAt||"").localeCompare(String(b.createdAt||"")); });
     S.radarsLoaded=true; schedule();
   },function(e){ S.radarsLoaded=true; schedule(); setMsg(dbErrText(e),true); });
+  db.doc("perfil/empresa").onSnapshot(function(snap){ S.perfil=snap.exists?snap.data():null; S.perfilLoaded=true; S.perfilErr=false; schedule(); },
+    function(){ S.perfilLoaded=true; S.perfilErr=true; schedule(); });
   db.collection("radarResults").onSnapshot(function(snap){
     var m=new Map(); snap.docs.forEach(function(d){ m.set(d.id,d.data()); }); S.rres=m; schedule();
   },function(){});

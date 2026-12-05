@@ -45,9 +45,10 @@ function fixture() {
   return { docs, cols };
 }
 
-function render({ tab, open = {}, tweak }) {
+function render({ tab, open = {}, tweak, tweakDocs }) {
   const { docs, cols } = fixture();
   if (tweak) tweak(cols);
+  if (tweakDocs) tweakDocs(docs);
   const errors = [];
   const vc = new VirtualConsole();
   vc.on("jsdomError", (e) => errors.push(e.message));
@@ -333,4 +334,98 @@ test("Sin novedades, las pestañas y el encabezado no muestran la palabra «null
     assert.equal(text(vacio.d.querySelector("#tab-radar")), "Radar");
     assert.doesNotMatch(text(vacio.d.querySelector("#app")), /null|undefined/, "ningún «null» en un entorno vacío");
   } finally { vacio.close(); }
+});
+
+// ---- Pestaña «Perfil» (0.1.41): solo lectura, solo los campos con dato ----
+const PERFIL = {
+  nombre: "Acme Consultores S.A.S.", nit: "900123456",
+  ofrece: ["Capacitación en inteligencia artificial", "Consultoría en transformación digital"],
+  noOfrece: ["Obra civil"], regiones: ["Antioquia", "Cundinamarca"], modalidades: [],
+  vmin: 50000000, vmax: 800000000, capacidadMax: null,
+  experiencia: ["8 contratos de capacitación con alcaldías, 2022–2025"], certificaciones: ["ISO 9001"],
+  secop: { datosAl: "2026-01-01T08:00:00", contratos: 8, valorTotal: 640000000, desde: "2023-01-01", hasta: "2025-12-31" },
+  createdAt: "2026-01-02T00:00:00Z", updatedAt: "2026-01-03T10:00:00Z",
+};
+
+test("Perfil: muestra los campos con dato, sin los vacíos, y dice que se cambia desde el chat", async () => {
+  const { d, errors, close } = await render({ tab: "perfil", tweakDocs: (docs) => { docs["perfil/empresa"] = PERFIL; } });
+  try {
+    assert.deepEqual(errors, []);
+    const card = d.querySelector("#perfil article.card");
+    assert.ok(card, "hay una tarjeta de perfil");
+    assert.match(text(card.querySelector(".rname")), /Acme Consultores S\.A\.S\./);
+    assert.match(text(card.querySelector(".pid")), /NIT 900123456/);
+    const labels = [...card.querySelectorAll(".plabel")].map((x) => text(x));
+    assert.deepEqual(labels, ["Qué ofrece", "Qué no hace", "Dónde trabaja", "Tamaño de contrato", "Experiencia", "Certificaciones", "Contratos en SECOP"],
+      "los campos vacíos (modalidades, capacidad) no aparecen");
+    assert.match(text(card), /Capacitación en inteligencia artificial/);
+    assert.match(text(card), /De \$\s?50\.000\.000 a \$\s?800\.000\.000/);
+    assert.match(text(card), /8 contratos · \$\s?640\.000\.000 · /);
+    assert.ok(card.querySelector(".chip.ex"), "lo que no hace va marcado como exclusión");
+    assert.match(text(d.querySelector("#fresh")), /Perfil actualizado/);
+    assert.match(text(d.querySelector("#hint")), /actualiza mi perfil/);
+    assert.match(text(d.querySelector("#panel-perfil")), /díselo a Claude/);
+    assert.equal(d.querySelectorAll("#panel-perfil input, #panel-perfil textarea, #panel-perfil select, #panel-perfil form").length, 0, "sin formulario: no se edita desde la página");
+    assert.equal(d.querySelectorAll("#panel-perfil .btn:not(.quiet)").length, 0, "sin botones de acción");
+    assert.doesNotMatch(text(d.querySelector("#app")), /null|undefined/, "ningún «null» en pantalla");
+  } finally { close(); }
+});
+
+test("Perfil: sin perfil explica cómo se arma, sin prometer un formulario", async () => {
+  const { d, errors, close } = await render({ tab: "perfil" });
+  try {
+    assert.deepEqual(errors, []);
+    assert.equal(d.querySelector("#perfil article.card"), null);
+    const e = text(d.querySelector("#perfil .empty"));
+    assert.match(e, /Aún no hay perfil de tu empresa/);
+    assert.match(e, /crea el perfil de mi empresa/);
+    assert.match(e, /No es un requisito/);
+    assert.match(text(d.querySelector("#fresh")), /Sin perfil todavía/);
+    assert.doesNotMatch(text(d.querySelector("#app")), /null|undefined/);
+  } finally { close(); }
+});
+
+test("Perfil: un perfil casi vacío o con datos raros no rompe la página", async () => {
+  for (const raro of [{ nombre: null, nit: null, ofrece: [], updatedAt: null }, { ofrece: "no es lista", vmin: "x", secop: "texto", regiones: [1, null, "  ", "Cauca"] }]) {
+    const { d, errors, close } = await render({ tab: "perfil", tweakDocs: (docs) => { docs["perfil/empresa"] = raro; } });
+    try {
+      assert.deepEqual(errors, []);
+      assert.ok(d.querySelector("#perfil article.card"), "el perfil existe, se muestra algo");
+      assert.match(text(d.querySelector("#perfil .rname")), /Tu empresa/);
+      assert.doesNotMatch(text(d.querySelector("#app")), /null|undefined|NaN/);
+    } finally { close(); }
+  }
+});
+
+test("Perfil: el texto guardado se muestra como texto, nunca como HTML", async () => {
+  const { d, errors, close } = await render({ tab: "perfil", tweakDocs: (docs) => {
+    docs["perfil/empresa"] = { nombre: "<img src=x onerror=alert(1)>", ofrece: ["<b>negrita</b>"], updatedAt: "2026-01-03T10:00:00Z" };
+  } });
+  try {
+    assert.deepEqual(errors, []);
+    assert.equal(d.querySelector("#perfil img"), null);
+    assert.equal(d.querySelector("#perfil li b"), null);
+    assert.match(text(d.querySelector("#perfil li")), /<b>negrita<\/b>/);
+  } finally { close(); }
+});
+
+test("Pestañas: tres, con el perfil visible solo en la suya y recorridas con el teclado", async () => {
+  const { d, errors, close } = await render({ tab: "perfil", tweakDocs: (docs) => { docs["perfil/empresa"] = PERFIL; } });
+  try {
+    assert.deepEqual(errors, []);
+    const css = (sel) => d.defaultView.getComputedStyle(d.querySelector(sel)).display;
+    assert.notEqual(css("#panel-perfil"), "none");
+    assert.equal(css("#panel-radar"), "none");
+    assert.equal(css("#panel-watch"), "none");
+    assert.equal(d.querySelector("#tab-perfil").getAttribute("aria-selected"), "true");
+    assert.equal(d.querySelector("#tab-radar").tabIndex, -1);
+    const key = (k) => d.querySelector(".tabs").dispatchEvent(new d.defaultView.KeyboardEvent("keydown", { key: k, bubbles: true }));
+    const sel = () => ["radar", "watch", "perfil"].find((k) => d.querySelector("#tab-" + k).getAttribute("aria-selected") === "true");
+    key("ArrowRight"); assert.equal(sel(), "radar", "de la última vuelve a la primera");
+    key("ArrowLeft"); assert.equal(sel(), "perfil", "de la primera va a la última");
+    key("Home"); assert.equal(sel(), "radar");
+    key("End"); assert.equal(sel(), "perfil");
+    click(d.querySelector("#tab-watch")); assert.equal(sel(), "watch");
+    assert.match(text(d.querySelector("#hint")), /actualiza mis procesos/, "al salir del perfil, el encabezado vuelve a su frase");
+  } finally { close(); }
 });
