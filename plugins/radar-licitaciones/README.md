@@ -12,7 +12,7 @@ Plugin de On Analytics para encontrar licitaciones abiertas de SECOP (contrataci
 
 Este plugin no incluye código ejecutable propio: no hay hooks, scripts ni paquetes que se instalen. Solo trae instrucciones para Claude (skills), un agente y una página HTML.
 
-- **Servidor SECOP-Analista** (`https://secop-analista.onanalytics.co/mcp`, declarado en `.mcp.json`). Es de On Analytics y solo consulta datos abiertos de contratación pública: procesos abiertos, detalle de procesos y contratos. Claude envía los filtros de la búsqueda (departamento, valor, modalidad) y, si el usuario lo pide, un NIT o el id de un proceso. Para usarlo, el usuario inicia sesión una vez con su correo (el inicio de sesión lo gestiona WorkOS) y el servidor, alojado en Railway, guarda su correo, su plan y un registro de las herramientas que usa, y envía un correo de bienvenida (con Resend). El registro técnico del servidor guarda el nombre de la herramienta y de sus parámetros, sin los valores de la consulta. Hoy el servicio es gratis. El plugin no pide ni guarda contraseñas. La política de privacidad de On Analytics está en www.onanalytics.co.
+- **Servidor SECOP-Analista** (`https://secop-analista.onanalytics.co/mcp`, declarado en `.mcp.json`). Es de On Analytics y solo consulta datos abiertos de contratación pública: procesos abiertos, detalle de procesos y contratos. Claude envía los filtros de la búsqueda (departamento, valor, modalidad) y, si el usuario lo pide, un NIT o el id de un proceso. Para usarlo, el usuario inicia sesión una vez con su correo (el inicio de sesión lo gestiona WorkOS) y el servidor, alojado en Railway, guarda su correo, su plan y un registro de las herramientas que usa, y envía un correo de bienvenida (con Resend). El registro técnico del servidor guarda el nombre de la herramienta y de sus parámetros, sin los valores de la consulta. Hoy el servicio es gratis. El plugin no pide ni guarda contraseñas. La política de privacidad está en https://onanalytics.co/secop/privacidad/.
 - **Página «Radar de Licitaciones».** La skill `instalar` publica `skills/instalar/assets/pagina.html` como artefacto privado en la cuenta de claude.ai del usuario. La página no hace consultas a SECOP ni a ningún otro servicio: solo lee la base de datos del artefacto. En esa base, Claude guarda los radares, los procesos que encajan, la lista de procesos seguidos y el perfil de la empresa. Lo único que escribe la página es seguir o dejar de seguir un proceso.
 - **Agente `lector-procesos`.** En Claude Code y Cowork, la skill `radar` reparte la lectura de procesos entre varios subagentes. Cada uno consulta el mismo servidor SECOP-Analista y devuelve los procesos que encajan. No tiene otro destino de datos.
 - **Lo que no hace:** no envía datos a otros servidores, no lee archivos ni credenciales del equipo del usuario, no cambia permisos de Claude y no guarda nada fuera de la página del usuario. Los datos que sí guarda el servidor son los de arriba: el correo de inicio de sesión y el registro de consultas.
@@ -44,6 +44,10 @@ Luego pide, por ejemplo: «instala mi radar de licitaciones», «busca licitacio
 ## Límites
 
 Los datos vienen de los datos abiertos del Estado y tienen una ventana temporal: que un proceso no aparezca no significa que no exista. Claude no ve los pliegos, así que nunca asegura que una empresa cumpla los requisitos de un proceso. Cada proceso trae el enlace al portal oficial para verificarlo.
+
+## Privacidad
+
+Qué datos guarda el servidor, para qué y por cuánto tiempo: https://onanalytics.co/secop/privacidad/
 
 ## Licencia
 
