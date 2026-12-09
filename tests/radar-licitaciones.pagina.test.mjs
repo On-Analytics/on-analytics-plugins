@@ -221,6 +221,43 @@ test("Radar leído por Claude sin coincidencias: lo dice sin parecer un error", 
   } finally { close(); }
 });
 
+test("Radar: los procesos sin fecha de cierre van después de los que sí tienen, con su etiqueta y su conteo", async () => {
+  const it = (id, extra) => Object.assign({ id, entidad: "ENT " + id, objeto: "OBJ " + id, valor: 5, modalidad: "Contratación régimen especial",
+    url: "https://community.secop.gov.co/" + id, estado: "Publicado", fase: "Presentación de ofertas" }, extra);
+  const tweak = (cols) => {
+    cols.radars[1].data = { name: "Radar B", createdAt: "2026-01-02T00:00:00Z", busco: "IA", terminosSinCierre: ["inteligencia artificial"], seen: [] };
+    cols.radarResults[1].data = { total: 3, revisados: 100, revisadosSinCierre: 40, datosAl: "2026-01-01T08:00:00", items: [
+      it("CO1.REQ.SIN.ALTA", { relevancia: "alta", motivo: "Plataforma de IA", cierre: null, sinCierre: true, publicado: "2026-12-01" }),
+      it("CO1.REQ.CON.MEDIA", { relevancia: "media", motivo: "Licencias", cierre: "2099-03-01" }),
+      it("CO1.REQ.SIN.MEDIA", { relevancia: "media", motivo: "Asistente", sinCierre: true }),
+    ] };
+  };
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak });
+  try {
+    assert.deepEqual(errors, []);
+    const b = [...d.querySelectorAll("#radars article.card")][1];
+    const ids = [...b.querySelectorAll(".res .pid")].map((x) => x.textContent);
+    assert.deepEqual(ids, ["CO1.REQ.CON.MEDIA", "CO1.REQ.SIN.ALTA", "CO1.REQ.SIN.MEDIA"], "primero los que tienen cierre, aunque sean de menor nivel");
+    const items = b.querySelectorAll(".res-item");
+    assert.equal(items[0].querySelector(".closes.nodate"), null);
+    for (const i of [1, 2]) {
+      const chip = items[i].querySelector(".closes.nodate");
+      assert.ok(chip, "etiqueta propia para los que no publican cierre");
+      assert.match(text(chip), /^Sin fecha de cierre$/);
+      assert.match(chip.getAttribute("title"), /confirma en SECOP/);
+    }
+    assert.match(text(b), /Claude leyó 100 procesos abiertos y 40 sin fecha de cierre, y guardó 3 que encajan/);
+    assert.doesNotMatch(text(b), /null|undefined|NaN|Cerró/);
+  } finally { close(); }
+  const plegado = await render({ tab: "radar", open: { rB: false }, tweak });
+  try {
+    assert.deepEqual(plegado.errors, []);
+    const b = [...plegado.d.querySelectorAll("#radars article.card")][1];
+    assert.match(text(b.querySelector(".rsum")), /3 relevantes de 140 revisados/);
+    assert.doesNotMatch(text(b.querySelector(".rsum")), /próximo cierre 2026|NaN/);
+  } finally { plegado.close(); }
+});
+
 // ---- Mejoras de la página (0.1.38): tarjeta, filtros, pestañas, "ver más", accesibilidad ----
 const click = (el) => el.dispatchEvent(new el.ownerDocument.defaultView.MouseEvent("click", { bubbles: true }));
 const filtrable = (cols) => {

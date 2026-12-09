@@ -9,6 +9,8 @@ Un radar es una búsqueda guardada de procesos abiertos de SECOP. Vive en la pá
 
 **Un radar no busca por palabras.** Guarda su **guía de lectura** (qué hace el usuario, en sus palabras, en `busco`; cómo suele llamarlo el Estado; lo que no cuenta; y ejemplos) y filtros fijos (departamentos, valor, modalidad). Tú lees la descripción completa de **cada** proceso abierto que pasa esos filtros y guardas solo los que encajan. Así no se pierde un proceso porque la entidad lo escribió con otras palabras.
 
+**Una excepción: los procesos sin fecha de cierre.** Muchos procesos publicados no traen fecha de cierre de ofertas, y `procesos_abiertos` no los entrega por defecto. Son decenas de miles al mes: no se pueden leer todos. De esos, el radar lee solo los publicados en los últimos 30 días que mencionan sus `terminosSinCierre`, y los juzga igual que a los demás (ver «Leer los procesos sin fecha de cierre»). Los términos solo eligen qué se lee; lo que encaja lo decide la lectura.
+
 El usuario casi nunca dirá «radar». Pedirá licitaciones. Cualquier pedido de buscar licitaciones para su negocio entra por aquí:
 
 - **Ya tiene radares y pregunta qué hay de nuevo** («qué hay nuevo», «qué licitaciones nuevas hay»): sigue «Actualizar».
@@ -87,10 +89,10 @@ Donde no puedes publicar ni escribir en la página (falta `ArtifactData` o `Arti
    - «Qué busco» sale de `busco` y `comoLoLlaman`; «No incluyo», de `noCuenta`. No muestres el criterio ni los ejemplos: el usuario aprueba qué se busca, no cómo se juzga.
    - **Leyendo tú, todo el país.** Si no puedes lanzar lectores (ver «Leer los procesos abiertos», paso 2), el usuario no eligió departamentos y todo el país pasa de 150 procesos abiertos (cuéntalo con `solo_resumen: true`), en «Dónde» pídele que elija, sin explicar por qué: «**Dónde:** ¿en qué departamentos te concentro la búsqueda?». Si insiste en todo el país, lee los más recientes como dice el paso 3 de esa sección.
    - **Una sola vez.** Si corrige o agrega algo, ajusta la guía y los filtros y sigue sin volver a preguntar. Si dice que empieces, empieza. Lo que diga de su empresa («también hacemos analítica») va también al perfil al guardar.
-4. **Lee y juzga** todos los procesos abiertos que pasan los filtros, como dice «Leer los procesos abiertos». Sin preguntar nada.
+4. **Lee y juzga** todos los procesos abiertos que pasan los filtros, como dice «Leer los procesos abiertos», y después los que no publican fecha de cierre, como dice «Leer los procesos sin fecha de cierre». Sin preguntar nada.
 5. **Guarda** sin pedir otra confirmación: el usuario pidió crear un radar. Un solo `batch`:
-   - `set` de `radars/<id>` con todos los campos del esquema, la guía de lectura incluida, `lastRun` = ahora y `seen` = `[]`.
-   - `set` de `radarResults/<id>` según el esquema: solo los procesos que juzgaste `alta` o `media`, con `revisados`.
+   - `set` de `radars/<id>` con todos los campos del esquema, la guía de lectura y los términos para los procesos sin fecha de cierre incluidos, `lastRun` = ahora y `seen` = `[]`.
+   - `set` de `radarResults/<id>` según el esquema: solo los procesos que juzgaste `alta` o `media`, con `revisados` y `revisadosSinCierre`.
    - **El perfil.** Si el usuario dijo algo de su empresa que el perfil no tiene (qué ofrece, qué no hace, dónde trabaja, rango de valor), agrégalo: `set` de `perfil/empresa` si no existe, o `update` con `if_version` de esos campos. Solo lo que dijo de su empresa, no los filtros de este radar. Buscar algo no lo agrega a lo que ofrece: puede estar explorando o buscando para otro negocio. Una búsqueda de «restauración de patrimonio» entra al perfil solo si dice que su empresa lo hace. No lo preguntes: es parte de guardar.
    Todo lo que guardas la primera vez sale como **nuevo**: el usuario aún no lo ha visto.
 6. **Responde** con «El resumen». Además:
@@ -104,6 +106,9 @@ Donde no puedes publicar ni escribir en la página (falta `ArtifactData` o `Arti
 - **`comoLoLlaman`**: cómo suele llamar el Estado colombiano a eso en sus procesos, por grupos («Formación: capacitación en inteligencia artificial, alfabetización en IA…»), con lo que sabes de cómo redactan las entidades. Es una guía para reconocerlo con otras palabras, no un filtro.
 - **`noCuenta`**: lo que no cuenta aunque se parezca. Lo que dijo el usuario (o `noOfrece` del perfil) y lo que infieras de su oferta (por ejemplo, para quien presta servicios, la compra de un software ya hecho o la venta de equipos). Lo inferido se muestra en la confirmación: si el usuario no lo quita, queda.
 - **`ejemplos`**: entre 6 y 8, escritos como los escribiría una entidad: al menos 2 `alta`, 1 `media` y 3 `baja`. Los `baja` son casos cercanos que no cuentan: los que habría que suponer, la tecnología vecina, lo que está en `noCuenta`. Cada uno con su `motivo`. Al cambiar un radar, puedes reemplazar ejemplos por casos reales de sus resultados.
+
+- **`terminosSinCierre`**: entre 5 y 15 términos con los que una entidad nombraría lo que el usuario hace, con sinónimos y siglas («inteligencia artificial», «IA», «aprendizaje automático», «chatbot»). Salen de `busco` y `comoLoLlaman`; piensa en cómo aparecería en el nombre o la descripción de un proceso. Sin ellos, el radar no lee los procesos sin fecha de cierre. No los muestres en la confirmación (el usuario aprueba qué se busca, no cómo se elige qué leer).
+- **`excluirSinCierre`** (opcional): términos que descartan un proceso antes de leerlo. Solo para ruido evidente y repetido que ya viste en los resultados («refrigerios», «mesas y sillas»). Un término que podría aparecer en un proceso que sí encaja no va aquí: eso lo decide la lectura. No lo uses al crear; agrégalo al cambiar o actualizar un radar, cuando veas el ruido.
 
 **El bloque.** Con la guía y el perfil armas este bloque, una vez por lectura, y lo usas idéntico para juzgar: tú, o cada lector, copiado palabra por palabra.
 
@@ -153,8 +158,8 @@ Lo que va en el chat cuando el radar quedó en la página. Los procesos se ven e
 > Quedó guardado como «IA: capacitación, consultoría y agentes» en tu página *Radar de Licitaciones*: [enlace]. Es privada.
 > Para ver lo nuevo, pregúntame «qué licitaciones nuevas hay».
 
-- **La línea de cobertura** de «El reporte completo», una por departamento (o «Todo el país»).
-- **Hasta 3 procesos**, los `alta` primero y luego por cierre: entidad, en pocas palabras qué compra (tu `motivo`, no el objeto reescrito), cierre y enlace a SECOP. Si hay más, di cuántos más hay en la página.
+- **La línea de cobertura** de «El reporte completo», una por departamento (o «Todo el país»), y la de sin fecha de cierre si el radar los lee.
+- **Hasta 3 procesos**, los `alta` primero y luego por cierre: entidad, en pocas palabras qué compra (tu `motivo`, no el objeto reescrito), cierre y enlace a SECOP. Los que no tienen fecha de cierre van después de los que sí, con «sin fecha de cierre» en lugar del cierre. Si hay más, di cuántos más hay en la página.
 - **Si ninguno encaja**, la línea de cobertura lo dice, y que el radar quedó guardado para mostrarle lo nuevo cuando pregunte.
 - **El enlace a la página**, con el nombre del radar. Si la página se acaba de crear, di que es privada.
 - **Cómo ver lo nuevo**: «qué licitaciones nuevas hay».
@@ -166,7 +171,8 @@ Nada más: ni el objeto completo, ni la fase, ni advertencias, salvo una que cam
 Lo que va en el chat donde no hay página («Sin página») y al actualizar. Directo y corto. Por cada departamento (o «Todo el país»):
 
 - **Una línea de cobertura:** qué leíste y cuántos encajan. «**Antioquia**: leí los 193 procesos abiertos; 1 encaja». Si recortaste, en la misma línea y sin explicar por qué: «**Todo el país**: leí los 1.364 publicados desde el 23 de noviembre, de 2.514 abiertos; 2 encajan». Si leíste menos de lo que había, el número real: «leí 2.380 de 2.514».
-- **Los que encajan**, primero `alta` y luego `media`, y dentro de cada nivel el cierre más cercano. Hasta 10 en total, con los campos de «Cómo mostrar procesos» y su `motivo`. Avisa cuando el valor pasa de `capacidadMax`. Si hay más, di cuántos más.
+- **Una línea de cobertura aparte para los procesos sin fecha de cierre**, solo si el radar los lee: «**Sin fecha de cierre**: leí 41 publicados desde el 8 de noviembre que mencionan <dos o tres de los términos>; 2 encajan. No se puede confirmar que sigan abiertos: confírmalo en SECOP». Si ninguno encaja, igual va la línea, sin lo último.
+- **Los que encajan**, primero los que tienen cierre (`alta` y luego `media`, y dentro de cada nivel el cierre más cercano) y después los que no tienen fecha de cierre, marcados «sin fecha de cierre». Hasta 10 en total, con los campos de «Cómo mostrar procesos» y su `motivo`. Avisa cuando el valor pasa de `capacidadMax`. Si hay más, di cuántos más.
 - **Si ninguno encaja**, la línea de cobertura lo dice. Nada más.
 
 Advertencias de los datos: como máximo una línea en todo el reporte, y solo si cambian lo que el usuario haría hoy (por ejemplo, que la fuente lleva días sin publicar).
@@ -197,12 +203,21 @@ Cada lector es un subagente con su propia memoria: lee su parte y te devuelve so
 
    No agregues indicaciones propias a ningún lector.
 3. **Espera a todos** antes de responder. Mientras haya lectores trabajando, no le escribas al usuario.
-4. **Une** lo que devuelven sin repetir ids. Cada lector devuelve en `busco` la línea «Lo que hace» que recibió y en `ejemplos_recibidos` cuántos ejemplos venían: si no coinciden con tu bloque, relanza esa parte con el bloque correcto. Comprueba también que `veredictos` tenga un nivel por cada proceso leído: que `revisados` sea su número de ids, y que cada id de `items` esté en `veredictos` con el mismo nivel. Si no, relanza esa parte. Si una parte devuelve `revisados` menor que `esperados`, relánzala una vez. `veredictos` no se guarda: sirve para comprobar la lectura y, en esta conversación, para responder por qué un proceso no salió. Si vuelve a quedar corta, el número real va en la línea de cobertura.
+4. **Une** lo que devuelven sin repetir ids. Cada lector devuelve en `busco` la línea «Lo que hace» que recibió y en `ejemplos_recibidos` cuántos ejemplos venían: si no coinciden con tu bloque, relanza esa parte con el bloque correcto. Comprueba también que `veredictos` tenga un nivel por cada proceso leído: que `revisados` sea su número de ids, y que cada id de `items` esté en `veredictos` con el mismo nivel. Si no, relanza esa parte. Si una parte devuelve `revisados` (más `omitidos_con_cierre`, en una parte sin fecha de cierre) menor que `esperados`, relánzala una vez. `veredictos` no se guarda: sirve para comprobar la lectura y, en esta conversación, para responder por qué un proceso no salió. Si vuelve a quedar corta, el número real va en la línea de cobertura.
+
+## Leer los procesos sin fecha de cierre
+
+Después de leer los procesos con fecha de cierre, y solo si el radar tiene `terminosSinCierre`. **El objetivo:** no perder los procesos recientes que la entidad publicó sin fecha de cierre, sin leer decenas de miles.
+
+1. **Cuenta.** `procesos_abiertos` con los filtros del radar y, además, `incluir_sin_fecha_de_cierre: true`, `frases_incluir` = `terminosSinCierre`, `frases_excluir` = `excluirSinCierre` (si hay), `desde` = hace 30 días y `solo_resumen: true`; una llamada por departamento, como siempre. Esta es la única lectura donde se pasan `frases_incluir` y `frases_excluir`. Si el total es 0, no hay nada que leer.
+2. **Lee** con el mismo reparto de «Leer los procesos abiertos»: los mismos topes (150 leyendo tú, 3.000 con lectores), las mismas páginas de 25 con `desplazamiento` y el mismo recorte por semanas si pasan del tope. Cada lector recibe, además del bloque, esos argumentos y la indicación «sin fecha de cierre». La respuesta trae también procesos que sí tienen cierre y mencionan los términos: esos ya los leíste, así que **solo juzgas los que traen `sin_plazo: true`** y cuentas los demás como omitidos.
+3. **Juzga** con el mismo bloque y el mismo criterio. Que no tenga fecha de cierre no lo hace más ni menos relevante, y no afirmes que sigue abierto.
+4. **Resultado.** Cada `alta` o `media` va en `items` con `cierre: null` y `sinCierre: true`. `revisadosSinCierre` = cuántos ids con `sin_plazo: true` juzgaste. Dedupe por id con los de la lectura con cierre: si uno sale en las dos, queda el de la lectura con cierre.
 
 ## Cambiar un radar
 
 1. Identifica cuál por el nombre. Si hay duda, lista y pregunta.
-2. Haz el cambio igual que al crear: valores reales, la guía de lectura ajustada (`busco`, `comoLoLlaman`, `noCuenta`, `ejemplos`) y una sola confirmación como en el paso 3 de «Crear un radar», con el radar como quedaría. Después lee y juzga de nuevo todos los procesos abiertos («Leer los procesos abiertos»). Si solo cambió la guía, igual vuelve a leer todo: lo que antes era `baja` no se guardó. Si el cambio dice algo de la empresa («ya no hacemos obra civil»), agrégalo también al perfil en el mismo `batch`.
+2. Haz el cambio igual que al crear: valores reales, la guía de lectura ajustada (`busco`, `comoLoLlaman`, `noCuenta`, `ejemplos`, y `terminosSinCierre` si cambió lo que busca) y una sola confirmación como en el paso 3 de «Crear un radar», con el radar como quedaría. Después lee y juzga de nuevo todos los procesos abiertos («Leer los procesos abiertos») y los que no publican fecha de cierre («Leer los procesos sin fecha de cierre»). Si solo cambió la guía, igual vuelve a leer todo: lo que antes era `baja` no se guardó. Si el cambio dice algo de la empresa («ya no hacemos obra civil»), agrégalo también al perfil en el mismo `batch`.
 3. Guarda en un `batch` (con `if_version`): `update` del radar con los campos cambiados, `updatedAt` y `lastRun` = ahora, y `set` de `radarResults/<id>` con la lectura nueva. **Conserva `seen`** y agrégale los ids de los resultados anteriores, como en «Actualizar»: lo ya mostrado queda visto, y lo que entre por los criterios nuevos saldrá como nuevo.
 4. Responde con «El resumen».
 
@@ -217,12 +232,14 @@ Por defecto, todos los radares. Si el usuario nombra uno, solo ese. Para cada ra
 1. Lee los resultados anteriores (`radarResults/<id>`) antes de reemplazarlos.
 2. **Radar viejo** (tiene `incluir` y no tiene `busco`): conviértelo. Arma la guía de lectura con sus frases y el perfil, haz la lectura completa («Leer los procesos abiertos») y guarda con `update` del radar: la guía, e `incluir` y `excluir` con `{"__delete__": true}`. Conserva `seen`. Dile en una línea que ahora lees cada proceso en vez de buscar por palabras.
    **Radar sin guía** (tiene `busco` pero no `ejemplos`): escribe `comoLoLlaman`, `noCuenta` y `ejemplos` a partir de su `busco` y el perfil, sin preguntar, y guárdalos con el `update` del paso 7. Si su `busco` dice también lo que no quiere, pásalo a `noCuenta` y deja en `busco` lo que hace.
+   **Radar sin `terminosSinCierre`** (creado antes de esta lectura): escríbelos a partir de su `busco` y `comoLoLlaman`, sin preguntar, y guárdalos con el `update` del paso 7. Como no tiene resultados de procesos sin fecha de cierre, léelos completos (últimos 30 días).
    **La guía guardada se usa tal cual**: arma el bloque con ella y no la reescribas al actualizar.
 3. **Lo nuevo.** Es lo publicado desde la última actualización: los filtros del radar más `desde` = la fecha (`AAAA-MM-DD`) de `datosAl` de los resultados anteriores. Cuéntalo y léelo como en «Leer los procesos abiertos» (tú, o con lectores si son más de 150 y puedes lanzarlos), con ese `desde`. Juzga solo los que no estaban en los resultados anteriores. Si los resultados anteriores tienen más de 80 días, o lo nuevo pasa del tope (150 leyendo tú, 3.000 con lectores), haz la lectura completa.
-4. **Lo que ya estaba.** Conserva los procesos anteriores con su nivel y su `motivo`. Los que tienen `cierre` vencido: revísalos con `detalle_proceso`; si la entidad amplió el plazo, actualiza `cierre` y `fase` y consérvalo; si no, quítalo.
-5. **Cuenta** con `solo_resumen: true` y los filtros del radar, por departamento: la suma de los `total_disponible` (o el tope, si lo pasa) es el nuevo `revisados`.
-6. Escribe `radarResults/<id>` con `set` (con `if_version`): lo conservado más los nuevos `alta` y `media`, ordenados por nivel y luego por cierre, y `total` = cuántos son.
-7. `update` del radar: `lastRun` = ahora, la guía si la escribiste en el paso 2, y `seen` = `seen` más los ids de los resultados anteriores, conservando los últimos 500. Lo que se mostró en una actualización pasa a visto en la siguiente.
+   **Lo nuevo sin fecha de cierre**, si el radar tiene `terminosSinCierre`: lo mismo, con «Leer los procesos sin fecha de cierre», `desde` = la fecha de `datosAl` de los resultados anteriores (o hace 30 días, si es más antigua), y solo los que no estaban en los resultados anteriores.
+4. **Lo que ya estaba.** Conserva los procesos anteriores con su nivel y su `motivo`. Los que tienen `cierre` vencido: revísalos con `detalle_proceso`; si la entidad amplió el plazo, actualiza `cierre` y `fase` y consérvalo; si no, quítalo. Los `sinCierre`: quita los que se publicaron hace más de 30 días y revisa el resto con `detalle_proceso`; si ahora tiene fecha de cierre, pasa a ser uno normal (`sinCierre` fuera, `cierre` y `fase` al día), y si ya no está abierto (estado distinto de `Publicado` o `Abierto`, o `notFound`), quítalo.
+5. **Cuenta** con `solo_resumen: true` y los filtros del radar, por departamento: la suma de los `total_disponible` (o el tope, si lo pasa) es el nuevo `revisados`. Si el radar lee procesos sin fecha de cierre, cuenta también esos (con los argumentos de «Leer los procesos sin fecha de cierre») y esa suma es `revisadosSinCierre`.
+6. Escribe `radarResults/<id>` con `set` (con `if_version`): lo conservado más los nuevos `alta` y `media`, ordenados como dice el esquema, y `total` = cuántos son.
+7. `update` del radar: `lastRun` = ahora, la guía y `terminosSinCierre` si los escribiste en el paso 2, y `seen` = `seen` más los ids de los resultados anteriores, conservando los últimos 500. Lo que se mostró en una actualización pasa a visto en la siguiente.
 
 Agrupa las escrituras en un `batch`. Si la búsqueda de un radar falla, no toques ese radar, sigue con los demás y dilo al final.
 
@@ -240,7 +257,7 @@ Por radar: nombre, lo que busca (`busco`) y lo que no incluye (`noCuenta`), sus 
 
 ## Cómo mostrar procesos
 
-- Campos mínimos: entidad, objeto, fase, cierre, valor y enlace a SECOP. No agregues más por defecto; si el usuario quiere más detalle de un proceso, lo pedirá.
+- Campos mínimos: entidad, objeto, fase, cierre (o «sin fecha de cierre», si no la publicó), valor y enlace a SECOP. No agregues más por defecto; si el usuario quiere más detalle de un proceso, lo pedirá.
 - La fase dice qué puede hacer el usuario hoy. Cuando importe, dilo en una frase:
   - *Presentación de observaciones*: aún puede comentar el borrador del pliego y pedir cambios a los requisitos antes de que queden en firme. En Selección Abreviada de Menor Cuantía, después viene la manifestación de interés: avísale.
   - *Manifestación de interés o precalificación*: debe manifestar interés (o precalificar) en SECOP dentro del plazo; si no lo hace, no puede ofertar.
@@ -252,7 +269,7 @@ Por radar: nombre, lo que busca (`busco`) y lo que no incluye (`noCuenta`), sus 
 ## Reglas
 
 - No inventes departamentos, modalidades ni montos. Usa los valores reales.
-- No filtres por palabras: ni `frases_incluir`, ni `frases_excluir`, ni `texto`. Tampoco lo ofrezcas. Tampoco por tipo de contrato (`tipo_contrato`). Lo decide tu lectura de cada descripción.
+- No filtres por palabras: ni `frases_incluir`, ni `frases_excluir`, ni `texto`. Tampoco lo ofrezcas. Tampoco por tipo de contrato (`tipo_contrato`). Lo decide tu lectura de cada descripción. La única excepción es «Leer los procesos sin fecha de cierre», donde `frases_incluir` y `frases_excluir` eligen qué leer, nunca qué encaja.
 - Si algo no aparece, di que no aparece en los datos cubiertos, no que no existe.
 - Muestra el enlace a SECOP de cada proceso que menciones.
 - Solo escribes en `radars`, `radarResults` y `perfil/empresa` (lo que aprendas de la empresa, como se dice arriba). Si el usuario quiere ver o cambiar su perfil, usa la skill `perfil`; si quiere seguir un proceso, la skill `seguimiento`.

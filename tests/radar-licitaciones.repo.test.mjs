@@ -143,3 +143,23 @@ test("el lector juzga página por página y da un veredicto por cada id", () => 
   assert.match(skill, /No pidas la siguiente página hasta haber escrito, para cada id de esta, su nivel/, "también cuando Claude lee solo");
   assert.match(skill, /cada id de `items` esté en `veredictos` con el mismo nivel/, "la conversación principal comprueba los veredictos");
 });
+
+test("procesos sin fecha de cierre: campos en el esquema, lectura aparte en la skill y excepción acotada en el lector", () => {
+  const esquema = read("skills/radar/references/esquema.md");
+  for (const campo of ["terminosSinCierre", "excluirSinCierre", "revisadosSinCierre", "sinCierre"]) {
+    assert.ok(esquema.includes("| `" + campo + "` |"), `falta el campo ${campo}`);
+  }
+  assert.match(esquema, /`incluir_sin_fecha_de_cierre: true`/);
+  assert.match(esquema, /solo se leen los que traen `sin_plazo: true`/);
+  const skill = read("skills/radar/SKILL.md");
+  assert.match(skill, /^## Leer los procesos sin fecha de cierre$/m);
+  assert.match(skill, /`incluir_sin_fecha_de_cierre: true`/);
+  assert.match(skill, /solo juzgas los que traen `sin_plazo: true`/);
+  assert.match(skill, /eligen qué leer, nunca qué encaja/, "las palabras no deciden qué encaja");
+  assert.match(skill, /No los muestres en la confirmación/);
+  const agente = read("agents/lector-procesos.md");
+  assert.match(agente, /Nunca pases `frases_incluir`, `frases_excluir`, `texto` ni `tipo_contrato`/, "la regla general sigue");
+  assert.match(agente, /`incluir_sin_fecha_de_cierre`/);
+  assert.match(agente, /"omitidos_con_cierre":/);
+  assert.match(agente, /Juzga solo los `sin_plazo: true`/);
+});
