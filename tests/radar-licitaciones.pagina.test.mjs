@@ -311,6 +311,35 @@ test("Filtros del radar: por relevancia, fase y departamento, sin escribir en la
   } finally { close(); }
 });
 
+test("Filtros: el grupo «Modalidad» filtra, se combina con los demás y no cuenta el relleno", async () => {
+  const tweak = (cols) => {
+    filtrable(cols);
+    const m = ["Selección abreviada subasta inversa", "Contratación régimen especial", "Contratación régimen especial", "No Definido"];
+    cols.radarResults[1].data.items.forEach((x, i) => { x.modalidad = m[i]; });
+  };
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak });
+  try {
+    assert.deepEqual(errors, []);
+    const b = () => [...d.querySelectorAll("#radars article.card")][1];
+    const ids = () => [...b().querySelectorAll(".res .pid")].map((x) => x.textContent);
+    const grupo = () => [...b().querySelectorAll(".fgroup")].find((g) => /^Modalidad/.test(text(g.querySelector(".flabel"))));
+    const chip = (label) => [...grupo().querySelectorAll(".fchip")].find((x) => text(x).startsWith(label));
+    assert.ok(grupo(), "aparece el grupo de modalidad");
+    assert.equal(grupo().querySelectorAll(".fchip").length, 2, "una por modalidad real, sin «No Definido»");
+    assert.match(text(chip("Contratación régimen especial")), /\(2\)$/);
+    assert.match(text(chip("Selección abreviada subasta inversa")), /\(1\)$/);
+    click(chip("Contratación régimen especial"));
+    assert.deepEqual(ids().sort(), ["CO1.REQ.F2", "CO1.REQ.F3"]);
+    assert.equal(chip("Contratación régimen especial").getAttribute("aria-pressed"), "true");
+    const rel = [...b().querySelectorAll(".fchip")].find((x) => text(x).startsWith("Alta"));
+    click(rel);
+    assert.deepEqual(ids(), [], "se combina con los otros grupos con Y");
+    assert.match(text(b()), /Ningún proceso cumple estos filtros/);
+    click([...b().querySelectorAll(".btn")].find((x) => /Quitar filtros/.test(text(x))));
+    assert.equal(ids().length, 4, "quitar filtros los devuelve todos");
+  } finally { close(); }
+});
+
 test("Filtros: solo aparecen los grupos con dos o más valores y solo con 3+ procesos", async () => {
   const { d, errors, close } = await render({ tab: "radar", open: { rA: true, rB: true } });
   try {
