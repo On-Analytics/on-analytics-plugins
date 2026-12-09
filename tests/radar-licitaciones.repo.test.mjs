@@ -163,3 +163,12 @@ test("procesos sin fecha de cierre: campos en el esquema, lectura aparte en la s
   assert.match(agente, /"omitidos_con_cierre":/);
   assert.match(agente, /Juzga solo los `sin_plazo: true`/);
 });
+
+test("al actualizar, el desde lleva un margen por el retraso de los datos y cada id se guarda una sola vez", () => {
+  const skill = read("skills/radar/SKILL.md");
+  assert.match(skill, /`desde` = 10 días antes de la fecha \(`AAAA-MM-DD`\) de `datosAl`/, "lo nuevo con cierre lleva margen");
+  assert.match(skill, /`desde` = 10 días antes de la fecha de `datosAl` de los resultados anteriores, sin ir más atrás de hace 30 días/, "lo nuevo sin cierre lleva margen");
+  assert.doesNotMatch(skill, /`desde` = la fecha \(`AAAA-MM-DD`\) de `datosAl`/, "ya no se pide desde la fecha exacta");
+  assert.match(skill, /Cada id va una sola vez/, "el margen no duplica lo guardado");
+  assert.match(read("skills/radar/references/esquema.md"), /10 días antes de la fecha de `datosAl`/);
+});

@@ -114,7 +114,7 @@ No pases argumentos vacíos o `null`. **Nunca** `frases_incluir`, `frases_exclui
 | (siempre en esta lectura) | `incluir_sin_fecha_de_cierre: true` |
 | `terminosSinCierre` | `frases_incluir` (se suman con OR: dar varios amplía) |
 | `excluirSinCierre` (si no está vacía) | `frases_excluir` |
-| ventana de publicación | `desde` = hace 30 días (o la fecha de `datosAl` de los resultados anteriores, si es más reciente) |
+| ventana de publicación | `desde` = hace 30 días (o 10 días antes de la fecha de `datosAl` de los resultados anteriores, si es más reciente) |
 
 Con `incluir_sin_fecha_de_cierre`, la respuesta trae también procesos que sí tienen cierre y mencionan los términos; esos ya se leyeron en la lectura normal, así que **solo se leen los que traen `sin_plazo: true`**, y los demás se ignoran. Cuenta (`solo_resumen: true`) y lee igual que arriba: páginas de 25 con `desplazamiento`.
 **Lectura por páginas.** El servidor ordena por cierre más cercano, con desempate por id, así que con los mismos filtros el orden es siempre el mismo. Cada llamada trae hasta `limite` procesos a partir de `desplazamiento` (0, 25, 50…) y dice dónde seguir en `siguiente_desplazamiento`, que es `null` en la última página. **Con descripción, pide 25 por llamada.** Con 50, la respuesta suele pasar de 25.000 tokens (las descripciones largas, como las de obra, pesan mucho) y la herramienta la guarda en un archivo en vez de entregarla. Si aun así una respuesta llega guardada en un archivo (porque pasó del tamaño que la herramienta entrega), léela por partes con `offset` y `limit`, nunca entera. Se unen sin repetir ids.
