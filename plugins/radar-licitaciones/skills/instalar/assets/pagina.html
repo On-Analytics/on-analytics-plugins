@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.44">
+<meta name="radar-licitaciones-version" content="0.1.45">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos / Perfil. The page only reads its db (the profile tab is read-only); Claude writes it from the chat. */
@@ -115,6 +115,7 @@ dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .closes{font-size:.75rem;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--info-bg);color:var(--info);white-space:nowrap}
 .closes.soon{background:var(--new-bg);color:var(--new)}
 .closes.late{background:var(--neutral-bg);color:var(--muted)}
+.closes.nodate{background:var(--neutral-bg);color:var(--muted);border:1px dashed var(--muted)}
 .fase{font-size:.75rem;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--neutral-bg);color:var(--muted);white-space:nowrap}
 .fase.obs{background:var(--accent-soft);color:var(--accent)}
 .fase.oferta{background:var(--good-bg);color:var(--good)}
@@ -308,7 +309,7 @@ function daysTo(s){
 }
 function closesChip(cierre){
   var d=daysTo(cierre);
-  if(isNaN(d)) return h("span",{class:"closes late"},"Sin fecha de cierre");
+  if(isNaN(d)) return h("span",{class:"closes nodate",title:"No publicó fecha de cierre: confirma en SECOP que sigue abierto"},"Sin fecha de cierre");
   var txt=d<0?"Cerró":d===0?"Cierra hoy":d===1?"Cierra mañana":"Cierra en "+d+" días", when=fmtShort(cierre);
   return h("span",{class:"closes"+(d<0?" late":d<=3?" soon":""),title:"Cierre "+fmtDay(cierre)},txt+(when&&d>1?" · "+when:""));
 }
@@ -419,10 +420,12 @@ function faseChip(f){
 var TIER={alta:{t:"Relevancia alta",tip:"Claude leyó la descripción: podrías ofertar"},media:{t:"Relevancia media",tip:"Claude leyó la descripción: encaja solo en parte"}};
 function tierOf(it){ var r=typeof it.relevancia==="string"?it.relevancia.trim().toLowerCase():""; return TIER[r]?r:""; }
 function tierChip(it){ var r=tierOf(it); return r?h("span",{class:"tier "+r,title:TIER[r].tip},TIER[r].t):null; }
-/* Tier first (alta, media, none), then nearest closing date, without a date last. */
+/* Processes with a closing date first; those that publish none (sinCierre) go after them all.
+   Inside each group: tier (alta, media, none), then nearest closing date. */
 function byTier(a,b){
+  var g=(a.cierre?0:1)-(b.cierre?0:1); if(g) return g;
   var o={alta:0,media:1,"":2}, d=o[tierOf(a)]-o[tierOf(b)]; if(d) return d;
-  if(!a.cierre||!b.cierre) return a.cierre?-1:b.cierre?1:0;
+  if(!a.cierre||!b.cierre) return 0;
   var ca=String(a.cierre), cb=String(b.cierre);
   return ca<cb?-1:ca>cb?1:0;
 }
@@ -515,7 +518,7 @@ var SEEN_OPEN=new Set(); /* "Ya vistos" sections the viewer opened, kept across 
 function radarSummary(res,items){
   if(!res) return "Aún no hay resultados.";
   var total=typeof res.total==="number"?res.total:items.length, parts=[];
-  if(typeof res.revisados==="number") parts.push((total===1?"1 relevante":total+" relevantes")+" de "+res.revisados+" revisados");
+  if(typeof res.revisados==="number") parts.push((total===1?"1 relevante":total+" relevantes")+" de "+(res.revisados+(typeof res.revisadosSinCierre==="number"?res.revisadosSinCierre:0))+" revisados");
   else parts.push(total===1?"1 proceso abierto":total+" procesos abiertos");
   var next=items.filter(function(x){ return daysTo(x.cierre)>=0; })
     .sort(function(a,b){ return String(a.cierre).localeCompare(String(b.cierre)); })[0];
@@ -574,7 +577,7 @@ function radarCard(r){
     }
   }
   var foot="Datos al "+fmtDate(res.datosAl,true)+" · "+(typeof res.revisados==="number"
-    ?"Claude leyó "+res.revisados+" procesos abiertos y guardó "+all.length+" que encajan"
+    ?"Claude leyó "+res.revisados+" procesos abiertos"+(typeof res.revisadosSinCierre==="number"&&res.revisadosSinCierre>0?" y "+res.revisadosSinCierre+" sin fecha de cierre,":"")+" y guardó "+all.length+" que encajan"
     :"mostrando "+all.length+" de "+(typeof res.total==="number"?res.total:all.length));
   if(nClosed) foot+=" · "+(nClosed===1?"1 cerró":nClosed+" cerraron")+" desde la última actualización (ocultos)";
   card.append(h("p",{class:"pending"},foot));

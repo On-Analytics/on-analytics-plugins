@@ -28,6 +28,8 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 | `comoLoLlaman` | texto | Cómo suele llamar el Estado a lo que el usuario hace: grupos de términos, uno por línea (máximo 1.000 caracteres). Lo escribe Claude. Es una guía para reconocer los procesos, no un filtro. |
 | `noCuenta` | lista de textos | Lo que no cuenta aunque se parezca: lo que dijo el usuario y lo que Claude infirió y el usuario aprobó. Cada uno de máximo 150 caracteres. |
 | `ejemplos` | lista | Entre 6 y 8 casos para calibrar el juicio, cada uno `{nivel, texto, motivo}`: `nivel` es `alta`, `media` o `baja`; `texto`, un objeto como lo escribiría una entidad (máximo 200 caracteres); `motivo`, por qué tiene ese nivel (máximo 150). |
+| `terminosSinCierre` | lista de textos | Términos para encontrar los procesos que no publican fecha de cierre (máximo 15, cada uno de máximo 60 caracteres): cómo los nombraría una entidad, con sinónimos y siglas («inteligencia artificial», «IA», «aprendizaje automático»). Salen de `busco` y `comoLoLlaman`. Solo sirven para elegir qué se lee de esos procesos; el juicio lo da la lectura. Lista vacía o ausente = el radar no lee procesos sin fecha de cierre. |
+| `excluirSinCierre` | lista de textos | Términos que descartan un proceso sin fecha de cierre antes de leerlo (máximo 10, cada uno de máximo 60 caracteres). Solo para ruido evidente y repetido; puede ir vacía o faltar. |
 | `departamentos` | lista de textos | Uno o varios departamentos, cada uno con el valor exacto de `referencia_de_datos(tema="departamento")`. Vacía = todo el país. |
 | `modalidad` | texto o `null` | Valor exacto de `referencia_de_datos(tema="modalidad")`. |
 | `excluirModalidades` | lista de textos | Modalidades que se restan, cada una con el valor exacto de `referencia_de_datos(tema="modalidad")`. Puede ir vacía; un radar viejo puede no tenerla, y entonces vale como vacía. No se usa junto con `modalidad`: o se elige una o se quitan algunas. |
@@ -40,6 +42,8 @@ La página es un artefacto de claude.ai con base de datos (capacidad `db`). La p
 
 Un radar necesita `name` y `busco`. `busco`, `comoLoLlaman`, `noCuenta` y `ejemplos` son su **guía de lectura**: se escriben al crear o cambiar el radar, el usuario aprueba lo que se va a buscar, y se usan tal cual en cada actualización. Un radar creado antes de la guía puede no tener `comoLoLlaman`, `noCuenta` ni `ejemplos`; Claude los escribe en la siguiente actualización. Los filtros (`departamentos`, `modalidad` o `excluirModalidades`, `vmin`, `vmax`) son opcionales: sin `departamentos`, cubre todo el país. Claude lee hasta **150 procesos abiertos** por radar, sumando sus departamentos, cuando lee solo (en el chat), y hasta **3.000** cuando reparte la lectura entre lectores (el subagente `lector-procesos`, en Claude Code y Cowork). Si pasan del tope, lee los publicados más recientemente, por semanas de publicación.
 
+**Procesos sin fecha de cierre.** Muchos procesos «Publicado» no traen fecha de cierre de ofertas, y por eso `procesos_abiertos` no los entrega por defecto: no se sabe si siguen recibiendo ofertas. Leerlos todos es imposible (decenas de miles al mes), así que se leen aparte y solo los que mencionan `terminosSinCierre`, de los últimos 30 días. Se guardan marcados (`sinCierre: true`) y la página los muestra con «Sin fecha de cierre», después de los que sí tienen. Se quitan 30 días después de publicados. Un radar sin `terminosSinCierre` no los lee. Un radar viejo puede no tener estos campos; Claude los escribe en la siguiente actualización.
+
 **Radares viejos.** Antes un radar buscaba por frases: tenía `incluir` (frases que debían aparecer) y `excluir` (frases que lo descartaban), y no tenía `busco`. La página todavía los muestra. Claude los convierte en la siguiente actualización: arma `busco`, borra `incluir` y `excluir`, y lee todo de nuevo.
 
 ### `radarResults/<id>` — los resultados de la última búsqueda de un radar
@@ -48,9 +52,10 @@ Mismo `<id>` que el radar. Se reemplaza entero en cada búsqueda (`set`).
 
 | Campo | Tipo | De dónde sale (respuesta de `procesos_abiertos`) |
 |---|---|---|
-| `items` | lista | Solo los procesos que Claude juzgó `alta` o `media` al leer su descripción. Ordenados por nivel (`alta` primero) y luego por `cierre`, sin cierre al final. Máximo 3.000. |
+| `items` | lista | Solo los procesos que Claude juzgó `alta` o `media` al leer su descripción. Primero los que tienen `cierre`, por nivel (`alta` primero) y luego por `cierre`; después los `sinCierre`, por nivel y luego por `publicado` más reciente. Máximo 3.000. |
 | `total` | número | Cuántos hay en `items`. |
-| `revisados` | número | Cuántos procesos abiertos leyó Claude de verdad: los ids distintos que recibió (él o sus lectores). Si leyó todo, es igual al `total_disponible` de `procesos_abiertos` con `solo_resumen: true` y los filtros del radar. Un resultado viejo puede no tenerlo. |
+| `revisados` | número | Cuántos procesos abiertos leyó Claude de verdad: los ids distintos que recibió (él o sus lectores). Si leyó todo, es igual al `total_disponible` de `procesos_abiertos` con `solo_resumen: true` y los filtros del radar. Un resultado viejo puede no tenerlo. Cuenta solo los procesos con fecha de cierre. |
+| `revisadosSinCierre` | número | Cuántos procesos sin fecha de cierre leyó Claude (ids distintos). Ausente o `0` si el radar no los lee. |
 | `datosAl` | texto | `datos_al`, convertido como arriba. |
 | `fetchedAt` | texto ISO | Ahora. |
 | `avisos` | lista de textos | Las primeras 6 `advertencias`, cada una de máximo 400 caracteres. |
@@ -64,7 +69,8 @@ Cada elemento de `items`:
 | `objeto` | El texto completo: `descripcion` (pídela con `incluir_descripcion: true`) si no está vacía; si no, `objeto`. Nunca lo cortes. |
 | `modalidad` | `modalidad` |
 | `publicado` | `fecha_publicacion` (`AAAA-MM-DD`) |
-| `cierre` | `cierre_recepcion` (`AAAA-MM-DD`) |
+| `cierre` | `cierre_recepcion` (`AAAA-MM-DD`); `null` si no publica fecha de cierre |
+| `sinCierre` | `true` si el proceso vino de la lectura de procesos sin fecha de cierre (`sin_plazo: true` en la respuesta). Los demás: ausente o `false`. |
 | `valor` | `presupuesto` como entero |
 | `departamento` | `departamento` |
 | `url` | `url` |
@@ -84,6 +90,7 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 - El usuario también puede pedirle a Claude que los marque como vistos antes. La página no tiene botón para eso.
 - Al **editar** un radar, **conserva** `seen`, agrégale los ids de los `items` anteriores y vuelve a leer todo. Lo que entre por los criterios nuevos sale como nuevo.
 - La página oculta los procesos cuyo `cierre` ya pasó, hasta la siguiente actualización, que los quita (o los conserva con su nuevo cierre si la entidad amplió el plazo).
+- Un proceso `sinCierre` no tiene cierre que lo oculte: la siguiente actualización lo quita cuando su `publicado` tiene más de 30 días, o si `detalle_proceso` muestra que ya no está abierto.
 
 ### Argumentos de `procesos_abiertos` para un radar
 
@@ -98,8 +105,18 @@ Un proceso de `radarResults/<id>.items` es nuevo si su `id` no está en `radars/
 | para leer | `limite: 25` e `incluir_descripcion: true` (trae `descripcion`, el objeto completo; sin esto, `objeto` llega cortado en 200 caracteres), y `desplazamiento` para cada página |
 | lo nuevo, o un recorte por semanas | `desde` (y `hasta`), fechas de publicación `AAAA-MM-DD` |
 
-No pases argumentos vacíos o `null`. **Nunca** `frases_incluir`, `frases_excluir`, `texto` ni `tipo_contrato`: un radar no filtra por palabras ni por tipo de contrato.
+No pases argumentos vacíos o `null`. **Nunca** `frases_incluir`, `frases_excluir`, `texto` ni `tipo_contrato` al leer los procesos con fecha de cierre: un radar no filtra por palabras ni por tipo de contrato. La única excepción es la lectura de procesos sin fecha de cierre, de abajo.
 
+**Procesos sin fecha de cierre.** Es una lectura aparte, con los mismos filtros del radar (departamento, modalidad o `excluir_modalidades`, `valor_minimo`, `valor_maximo`) y además:
+
+| Campo del radar | Argumento |
+|---|---|
+| (siempre en esta lectura) | `incluir_sin_fecha_de_cierre: true` |
+| `terminosSinCierre` | `frases_incluir` (se suman con OR: dar varios amplía) |
+| `excluirSinCierre` (si no está vacía) | `frases_excluir` |
+| ventana de publicación | `desde` = hace 30 días (o la fecha de `datosAl` de los resultados anteriores, si es más reciente) |
+
+Con `incluir_sin_fecha_de_cierre`, la respuesta trae también procesos que sí tienen cierre y mencionan los términos; esos ya se leyeron en la lectura normal, así que **solo se leen los que traen `sin_plazo: true`**, y los demás se ignoran. Cuenta (`solo_resumen: true`) y lee igual que arriba: páginas de 25 con `desplazamiento`.
 **Lectura por páginas.** El servidor ordena por cierre más cercano, con desempate por id, así que con los mismos filtros el orden es siempre el mismo. Cada llamada trae hasta `limite` procesos a partir de `desplazamiento` (0, 25, 50…) y dice dónde seguir en `siguiente_desplazamiento`, que es `null` en la última página. **Con descripción, pide 25 por llamada.** Con 50, la respuesta suele pasar de 25.000 tokens (las descripciones largas, como las de obra, pesan mucho) y la herramienta la guarda en un archivo en vez de entregarla. Si aun así una respuesta llega guardada en un archivo (porque pasó del tamaño que la herramienta entrega), léela por partes con `offset` y `limit`, nunca entera. Se unen sin repetir ids.
 
 **El resumen.** Con `solo_resumen: true` (o cuando una página no trae todo) la respuesta incluye `resumen`: `por_departamento` (`{departamento, total}`), `sin_departamento` y `por_semana_de_publicacion` (`{desde, hasta, total}`, la más reciente primero). Cada lista suma `total_disponible`. Los valores sirven tal cual como filtros. Un departamento de relleno (`No Definido`) cuenta como sin departamento: no lo nombres como departamento.
