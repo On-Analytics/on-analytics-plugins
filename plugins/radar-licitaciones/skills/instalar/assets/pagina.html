@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.46">
+<meta name="radar-licitaciones-version" content="0.1.47">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos / Perfil. The page only reads its db (the profile tab is read-only); Claude writes it from the chat. */
@@ -450,14 +450,16 @@ function resultItem(it,seen,rid){
 
 /* ---------- radar filters: in memory only, per radar, nothing is written ---------- */
 var FILT={}, SHOWN={}, PAGE=25;
-function filtOf(rid){ return FILT[rid]||(FILT[rid]={tier:new Set(),fase:new Set(),depto:new Set(),soon:false}); }
+function newFilters(){ return {tier:new Set(),fase:new Set(),depto:new Set(),modal:new Set(),soon:false}; }
+function filtOf(rid){ return FILT[rid]||(FILT[rid]=newFilters()); }
+function modalOf(it){ return typeof it.modalidad==="string"&&it.modalidad.trim()&&!/^no definido$/i.test(it.modalidad.trim())?it.modalidad.trim():""; }
 function faseOf(it){ return typeof it.fase==="string"&&it.fase.trim()&&!/^no definido$/i.test(it.fase.trim())?it.fase.trim():""; }
 function isSoon(it){ var d=daysTo(it.cierre); return !isNaN(d)&&d>=0&&d<=7; }
 function passes(it,f){
   return (!f.tier.size||f.tier.has(tierOf(it)))&&(!f.fase.size||f.fase.has(faseOf(it)))&&
-    (!f.depto.size||f.depto.has(it.departamento||""))&&(!f.soon||isSoon(it));
+    (!f.depto.size||f.depto.has(it.departamento||""))&&(!f.modal.size||f.modal.has(modalOf(it)))&&(!f.soon||isSoon(it));
 }
-function isFiltering(f){ return !!(f.tier.size||f.fase.size||f.depto.size||f.soon); }
+function isFiltering(f){ return !!(f.tier.size||f.fase.size||f.depto.size||f.modal.size||f.soon); }
 function countBy(items,fn){ var m=new Map(); items.forEach(function(x){ var v=fn(x); if(v) m.set(v,(m.get(v)||0)+1); }); return m; }
 function focusFilter(key){
   var bs=document.querySelectorAll(".fchip[data-fk]");
@@ -475,10 +477,10 @@ function clearFilters(rid){
 }
 /* Filter chips for what the radar actually holds: a group appears only when it has two or more values to choose from. */
 function filterBar(rid,items,f){
-  var tiers=countBy(items,tierOf), fases=countBy(items,faseOf), deptos=countBy(items,function(x){return x.departamento||"";});
+  var tiers=countBy(items,tierOf), fases=countBy(items,faseOf), deptos=countBy(items,function(x){return x.departamento||"";}), modals=countBy(items,modalOf);
   var nSoon=items.filter(isSoon).length;
   /* A value chosen earlier that the radar no longer holds must not hide everything. */
-  [["tier",tiers],["fase",fases],["depto",deptos]].forEach(function(p){ Array.from(f[p[0]]).forEach(function(v){ if(!p[1].has(v)) f[p[0]].delete(v); }); });
+  [["tier",tiers],["fase",fases],["depto",deptos],["modal",modals]].forEach(function(p){ Array.from(f[p[0]]).forEach(function(v){ if(!p[1].has(v)) f[p[0]].delete(v); }); });
   if(f.soon&&!nSoon) f.soon=false;
   function chip(dim,val,label,n){
     var on=dim==="soon"?f.soon:f[dim].has(val);
@@ -489,7 +491,8 @@ function filterBar(rid,items,f){
   var tierChips=["alta","media"].filter(function(k){return tiers.has(k);}).map(function(k){ return chip("tier",k,k==="alta"?"Alta":"Media",tiers.get(k)); });
   var faseChips=Array.from(fases.keys()).sort(function(a,b){return fases.get(b)-fases.get(a);}).map(function(k){ return chip("fase",k,k,fases.get(k)); });
   var deptoChips=Array.from(deptos.keys()).sort(function(a,b){return deptos.get(b)-deptos.get(a);}).map(function(k){ return chip("depto",k,k,deptos.get(k)); });
-  var kids=[group("Relevancia",tierChips),group("Fase",faseChips),group("Departamento",deptoChips),
+  var modalChips=Array.from(modals.keys()).sort(function(a,b){return modals.get(b)-modals.get(a);}).map(function(k){ return chip("modal",k,k,modals.get(k)); });
+  var kids=[group("Relevancia",tierChips),group("Fase",faseChips),group("Departamento",deptoChips),group("Modalidad",modalChips),
     nSoon&&nSoon<items.length?h("div",{class:"fgroup"},chip("soon","","Cierra en 7 días o menos",nSoon)):null];
   if(!kids.some(Boolean)) return null;
   if(isFiltering(f)) kids.push(h("button",{class:"btn quiet",type:"button",onclick:function(){ clearFilters(rid); }},"Quitar filtros"));
@@ -533,7 +536,7 @@ function radarCard(r){
   items.sort(byTier);
   var nNew=items.filter(function(x){return !seen.has(x.id)}).length;
   /* Filters only exist for 3+ processes; with fewer, any earlier choice is ignored so nothing is hidden without a way to undo it. */
-  var f=items.length>=3?filtOf(r.id):{tier:new Set(),fase:new Set(),depto:new Set(),soon:false};
+  var f=items.length>=3?filtOf(r.id):newFilters();
   var bar=items.length>=3?filterBar(r.id,items,f):null;
   var shownItems=items.filter(function(x){return passes(x,f)});
   var fresh=shownItems.filter(function(x){return !seen.has(x.id)}), old=shownItems.filter(function(x){return seen.has(x.id)});
