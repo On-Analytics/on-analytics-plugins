@@ -319,13 +319,15 @@ test("Radar: los términos de búsqueda se ven plegados y de solo lectura; un ra
   try {
     assert.deepEqual(errors, []);
     const b = [...d.querySelectorAll("#radars article.card")][1];
-    const det = [...b.querySelectorAll("details")].find((x) => /^Términos de búsqueda/.test(text(x.querySelector("summary"))));
-    assert.ok(det, "hay un bloque de términos");
+    const sec = b.querySelector(".rterms");
+    assert.ok(sec, "hay un bloque de términos");
+    const det = sec.closest("details");
+    assert.ok(det && /^Detalles del radar/.test(text(det.querySelector("summary"))), "los términos van dentro de «Detalles del radar»");
     assert.equal(det.open, false, "va plegado");
-    assert.match(text(det.querySelector("summary")), /\(2\)/, "cuenta los términos");
-    assert.deepEqual([...det.querySelectorAll(".chip")].map((x) => text(x)), ["inteligencia artificial", "chatbot", "sin refrigerios"]);
-    assert.equal(det.querySelectorAll("button, input").length, 0, "solo lectura: sin botones ni campos");
-    assert.match(text(det), /díselo a Claude/);
+    assert.match(text(sec.querySelector(".plabel")), /^Términos de búsqueda \(2\)$/, "cuenta los términos");
+    assert.deepEqual([...sec.querySelectorAll(".chip")].map((x) => text(x)), ["inteligencia artificial", "chatbot", "sin refrigerios"]);
+    assert.equal(sec.querySelectorAll("button, input").length, 0, "solo lectura: sin botones ni campos");
+    assert.match(text(sec), /díselo a Claude/);
     assert.doesNotMatch(text(b), /null|undefined/);
   } finally { close(); }
   const viejo = await render({ tab: "radar", open: { rB: true }, tweak: (cols) => {
@@ -357,8 +359,8 @@ test("Filtros: el grupo «Modalidad» filtra, se combina con los demás y no cue
     const chip = (label) => [...grupo().querySelectorAll(".fchip")].find((x) => text(x).startsWith(label));
     assert.ok(grupo(), "aparece el grupo de modalidad");
     assert.equal(grupo().querySelectorAll(".fchip").length, 2, "una por modalidad real, sin «No Definido»");
-    assert.match(text(chip("Contratación régimen especial")), /\(2\)$/);
-    assert.match(text(chip("Selección abreviada subasta inversa")), /\(1\)$/);
+    assert.match(text(chip("Contratación régimen especial")), /especial2$/, "cada opción trae su conteo");
+    assert.match(text(chip("Selección abreviada subasta inversa")), /inversa1$/);
     click(chip("Contratación régimen especial"));
     assert.deepEqual(ids().sort(), ["CO1.REQ.F2", "CO1.REQ.F3"]);
     assert.equal(chip("Contratación régimen especial").getAttribute("aria-pressed"), "true");
@@ -369,6 +371,111 @@ test("Filtros: el grupo «Modalidad» filtra, se combina con los demás y no cue
     click([...b().querySelectorAll(".btn")].find((x) => /Quitar filtros/.test(text(x))));
     assert.equal(ids().length, 4, "quitar filtros los devuelve todos");
   } finally { close(); }
+});
+
+test("Filtros en una columna lateral: panel junto a los resultados, grupos largos plegados, conteo de activos y detalles plegados", async () => {
+  const tweak = (cols) => {
+    filtrable(cols);
+    const m = ["Selección abreviada subasta inversa", "Contratación régimen especial", "Contratación régimen especial", "Mínima cuantía"];
+    cols.radarResults[1].data.items.forEach((x, i) => { x.modalidad = m[i]; });
+    cols.radars[1].data.departamentos = ["Antioquia", "Boyacá"];
+  };
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak });
+  try {
+    assert.deepEqual(errors, []);
+    const b = () => [...d.querySelectorAll("#radars article.card")][1];
+    const cuerpo = b().querySelector(".rbody.withside");
+    assert.ok(cuerpo, "con 3+ procesos el cuerpo lleva columna de filtros");
+    assert.ok(cuerpo.querySelector(":scope > aside.fside .fbar"), "el panel de filtros está a un lado");
+    assert.ok(cuerpo.querySelector(":scope > .rmain .res"), "los resultados van en la columna principal");
+    assert.equal(b().querySelector(".rmain .fbar"), null, "ya no hay barra de filtros encima de los resultados");
+    assert.ok(b().querySelector(".fbtn"), "hay botón «Filtros» para pantallas angostas");
+    const det = b().querySelector("details.rdetails");
+    assert.ok(det && det.open === false, "los datos del radar van plegados");
+    assert.match(text(det.querySelector("summary")), /^Detalles del radar$/);
+    assert.match(text(det), /Antioquia/, "el detalle trae los departamentos del radar");
+    const grupo = (n) => [...b().querySelectorAll(".fgroup")].find((g) => new RegExp("^" + n).test(text(g.querySelector(".flabel"))));
+    for (const g of ["Relevancia", "Fase", "Departamento", "Modalidad"]) assert.equal(grupo(g).tagName, "DETAILS", g + " se puede mostrar u ocultar");
+    assert.equal(grupo("Relevancia").open, true, "los grupos cortos empiezan abiertos");
+    assert.equal(grupo("Fase").open, true);
+    assert.equal(grupo("Departamento").open, false, "los grupos largos empiezan plegados");
+    assert.equal(grupo("Modalidad").open, false);
+    /* ocultar un grupo corto lo deja oculto aunque la lista se vuelva a pintar */
+    const rel = grupo("Relevancia");
+    rel.open = false; rel.dispatchEvent(new d.defaultView.Event("toggle"));
+    click([...grupo("Modalidad").querySelectorAll(".fchip")][0]);
+    assert.equal(grupo("Relevancia").open, false, "lo que el usuario oculta se queda oculto");
+    assert.equal(grupo("Modalidad").open, true, "un grupo con un valor elegido se abre");
+    click([...b().querySelectorAll(".fhead .btn")].find((x) => /Quitar filtros/.test(text(x))));
+    assert.equal(grupo("Relevancia").open, false, "quitar filtros no cambia lo que el usuario ocultó");
+    const fase = grupo("Fase");
+    fase.open = false; fase.dispatchEvent(new d.defaultView.Event("toggle"));
+    fase.open = true; fase.dispatchEvent(new d.defaultView.Event("toggle"));
+    click([...grupo("Modalidad").querySelectorAll(".fchip")][0]);
+    click([...b().querySelectorAll(".fhead .btn")].find((x) => /Quitar filtros/.test(text(x))));
+    assert.equal(grupo("Fase").open, true, "mostrar de nuevo un grupo también se recuerda");
+    assert.match(text(b().querySelector(".fhead")), /^Filtros$/);
+    assert.equal([...b().querySelectorAll(".fhead .btn")].length, 0, "sin filtros no hay «Quitar filtros»");
+    click([...grupo("Modalidad").querySelectorAll(".fchip")].find((x) => text(x).startsWith("Mínima cuantía")));
+    assert.equal(grupo("Modalidad").open, true, "un grupo con un valor elegido queda abierto");
+    assert.match(text(grupo("Modalidad").querySelector(".flabel")), /^Modalidad1$/);
+    assert.ok(grupo("Modalidad").querySelector(".flabel .fpill"), "el grupo muestra cuántos valores hay elegidos");
+    assert.match(text(b().querySelector(".fhead")), /^Filtros1/);
+    assert.equal(b().querySelector(".fhead .fpill").getAttribute("title"), "1 filtro activo");
+    assert.match(text(b().querySelector(".fbtn")), /Filtros \(1\)/);
+    assert.ok([...b().querySelectorAll(".fhead .btn")].some((x) => /Quitar filtros/.test(text(x))));
+    click([...b().querySelectorAll(".fhead .btn")].find((x) => /Quitar filtros/.test(text(x))));
+    assert.match(text(b().querySelector(".fhead")), /^Filtros$/);
+  } finally { close(); }
+  const poco = await render({ tab: "radar", open: { rA: true, rB: true } });
+  try {
+    const bb = [...poco.d.querySelectorAll("#radars article.card")][1];
+    assert.equal(bb.querySelector(".rbody.withside"), null, "con menos de 3 procesos no hay columna de filtros");
+    assert.equal(bb.querySelector(".fside"), null);
+  } finally { poco.close(); }
+});
+
+test("Filtros: el grupo «Palabra clave» usa los términos del radar, sin tildes ni mayúsculas y por palabra completa", async () => {
+  const tweak = (cols) => {
+    filtrable(cols);
+    cols.radars[1].data.terminos = ["inteligencia artificial", "chatbot", "RPA", "automatización de procesos"];
+    const textos = [
+      "Plataforma de INTELIGENCIA ARTIFICIAL para atención",
+      "Un chatbot con inteligencia artificial generativa",
+      "ADQUIRIR CARPAS DE ESTRUCTURA ENSAMBLABLE",
+      "AUTOMATIZACION DE PROCESOS administrativos",
+    ];
+    cols.radarResults[1].data.items.forEach((x, i) => { x.objeto = textos[i]; });
+  };
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak });
+  try {
+    assert.deepEqual(errors, []);
+    const b = () => [...d.querySelectorAll("#radars article.card")][1];
+    const ids = () => [...b().querySelectorAll(".res .pid")].map((x) => x.textContent).sort();
+    const grupo = () => [...b().querySelectorAll(".fgroup")].find((g) => /^Palabra clave/.test(text(g.querySelector(".flabel"))));
+    const chip = (label) => [...grupo().querySelectorAll(".fchip")].find((x) => text(x).startsWith(label));
+    assert.ok(grupo(), "aparece el grupo de palabras clave");
+    assert.equal(grupo().tagName, "DETAILS", "va plegado como los grupos largos");
+    const opciones = [...grupo().querySelectorAll(".fchip")].map((x) => text(x));
+    assert.deepEqual(opciones, ["inteligencia artificial2", "chatbot1", "automatización de procesos1", "Sin palabra clave1"],
+      "una opción por término que aparece, la más frecuente primero, y «Sin palabra clave» al final; «RPA» no aparece dentro de «CARPAS»");
+    click(chip("chatbot"));
+    assert.deepEqual(ids(), ["CO1.REQ.F2"]);
+    click(chip("Sin palabra clave"));
+    assert.deepEqual(ids(), ["CO1.REQ.F2", "CO1.REQ.F3"], "dentro del grupo es «o»");
+    const alta = [...b().querySelectorAll(".fchip")].find((x) => text(x).startsWith("Alta"));
+    click(alta);
+    assert.deepEqual(ids(), [], "con otro grupo es «y»");
+    assert.match(text(b().querySelector(".fhead")), /^Filtros3/);
+    click([...b().querySelectorAll(".fhead .btn")].find((x) => /Quitar filtros/.test(text(x))));
+    assert.equal(ids().length, 4);
+  } finally { close(); }
+  const sin = await render({ tab: "radar", open: { rB: true }, tweak: filtrable });
+  try {
+    assert.deepEqual(sin.errors, []);
+    const b = [...sin.d.querySelectorAll("#radars article.card")][1];
+    assert.ok(![...b.querySelectorAll(".fgroup")].some((g) => /^Palabra clave/.test(text(g.querySelector(".flabel")))), "sin términos no hay grupo");
+  } finally { sin.close(); }
 });
 
 test("Filtros: solo aparecen los grupos con dos o más valores y solo con 3+ procesos", async () => {

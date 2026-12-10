@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.48">
+<meta name="radar-licitaciones-version" content="0.1.49">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos / Perfil. The page only reads its db (the profile tab is read-only); Claude writes it from the chat. */
@@ -28,7 +28,7 @@
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
   padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1160px;margin:0 auto;padding-block:28px 56px;display:flex;flex-direction:column;gap:22px}
+.wrap{max-width:1440px;margin:0 auto;padding-block:28px 56px;display:flex;flex-direction:column;gap:22px}
 h1,h2,h3{margin:0;text-wrap:balance}
 h1{font-size:1.65rem;font-weight:600;letter-spacing:-.01em}
 h2{font-size:.78rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
@@ -124,8 +124,44 @@ dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tier.alta{background:var(--good);color:var(--good-bg)} .tier.media{background:var(--info-bg);color:var(--info)}
 .why{margin:0;font-size:.92rem;color:var(--ink);background:var(--accent-soft);border-radius:8px;padding:7px 10px;overflow-wrap:anywhere}
 .why b{color:var(--accent);font-weight:600}
-.fbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:2px 0 6px}
-.fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rbody.withside{display:grid;grid-template-columns:256px minmax(0,1fr);gap:24px;align-items:start}
+.rmain{min-width:0;display:flex;flex-direction:column;gap:10px}
+.rmain .obj,.rmain .why{max-width:104ch}
+.fside{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 10px}
+.fbtn{display:none}
+.fbar{display:flex;flex-direction:column;gap:0;padding:0}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 10px}
+.ftitle{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.95rem}
+.fpill{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:.72rem;font-weight:600;font-variant-numeric:tabular-nums}
+.fgroup{display:flex;flex-direction:column;gap:2px;padding:10px 0 6px;border-top:1px solid var(--line)}
+.fgroup>.flabel,.fgroup>summary.flabel{display:flex;align-items:center;gap:8px;padding:0 4px 4px}
+details.fgroup>summary{cursor:pointer;list-style:none}
+details.fgroup>summary::-webkit-details-marker{display:none}
+details.fgroup>summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg)}
+details.fgroup[open]>summary::after{transform:rotate(45deg) translate(-2px,-2px)}
+.fchips{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.fchip{position:relative;display:flex;align-items:center;gap:9px;width:100%;text-align:left;font-size:.84rem;border:0;background:transparent;color:var(--ink);border-radius:8px;padding:6px 8px;min-height:32px;cursor:pointer}
+.fchip::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--muted);border-radius:5px;background:var(--surface)}
+.fchip:hover{background:var(--accent-soft)}
+.fchip[aria-pressed="true"]{background:var(--accent-soft);border:0;color:var(--ink);font-weight:500}
+.fchip[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent)}
+.fchip[aria-pressed="true"]::after{content:"";position:absolute;left:14.5px;top:calc(50% - 5px);width:4px;height:8px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.flab{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.fcount{flex:none;margin-left:auto;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.fdot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.fdot.alta,.fdot.oferta{background:var(--good)} .fdot.media{background:var(--info)} .fdot.obs{background:var(--accent)} .fdot.manif{background:var(--new)}
+.rdetails{border-top:1px solid var(--line);padding-bottom:4px}
+.rdetails summary{cursor:pointer;color:var(--muted);font-size:.85rem;padding:8px 0}
+.rdetails>.rfilters{padding-bottom:8px}
+.rterms{display:flex;flex-direction:column;gap:6px;padding:4px 0 8px}
+@media (max-width:900px){
+  .rbody.withside{grid-template-columns:minmax(0,1fr);gap:12px}
+  .fside{position:static;max-height:none;overflow:visible;padding:0;background:transparent;border:0}
+  .fbtn{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 16px;cursor:pointer;font-weight:500}
+  .fside:not(.open) .fpanel{display:none}
+  .fside.open .fbtn{margin-bottom:10px}
+  .fside.open .fpanel{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 10px}
+}
 .flabel{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .fchip{font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:4px 11px;min-height:30px;cursor:pointer}
 .fchip:hover{background:var(--accent-soft)}
@@ -450,16 +486,31 @@ function resultItem(it,seen,rid){
 
 /* ---------- radar filters: in memory only, per radar, nothing is written ---------- */
 var FILT={}, SHOWN={}, PAGE=25;
-function newFilters(){ return {tier:new Set(),fase:new Set(),depto:new Set(),modal:new Set(),soon:false}; }
+function newFilters(){ return {tier:new Set(),fase:new Set(),depto:new Set(),modal:new Set(),term:new Set(),soon:false}; }
 function filtOf(rid){ return FILT[rid]||(FILT[rid]=newFilters()); }
 function modalOf(it){ return typeof it.modalidad==="string"&&it.modalidad.trim()&&!/^no definido$/i.test(it.modalidad.trim())?it.modalidad.trim():""; }
 function faseOf(it){ return typeof it.fase==="string"&&it.fase.trim()&&!/^no definido$/i.test(it.fase.trim())?it.fase.trim():""; }
 function isSoon(it){ var d=daysTo(it.cierre); return !isNaN(d)&&d>=0&&d<=7; }
-function passes(it,f){
-  return (!f.tier.size||f.tier.has(tierOf(it)))&&(!f.fase.size||f.fase.has(faseOf(it)))&&
-    (!f.depto.size||f.depto.has(it.departamento||""))&&(!f.modal.size||f.modal.has(modalOf(it)))&&(!f.soon||isSoon(it));
+/* The radar's own words, looked for in each process's text (accents and capitals ignored, whole words). Computed here; nothing is saved. */
+var NO_TERM="__ninguna";
+function plain(s){ return String(s==null?"":s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(); }
+function termsIn(it,terms){
+  var t=plain(it.objeto);
+  return terms.filter(function(w){
+    var k=plain(w).trim(); if(!k) return false;
+    return new RegExp("(^|[^a-z0-9])"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)").test(t);
+  });
 }
-function isFiltering(f){ return !!(f.tier.size||f.fase.size||f.depto.size||f.modal.size||f.soon); }
+function termPass(it,f,tm){
+  if(!f.term.size) return true;
+  var m=tm.get(it.id)||[];
+  return m.length?m.some(function(w){return f.term.has(w);}):f.term.has(NO_TERM);
+}
+function passes(it,f,tm){
+  return (!f.tier.size||f.tier.has(tierOf(it)))&&(!f.fase.size||f.fase.has(faseOf(it)))&&
+    (!f.depto.size||f.depto.has(it.departamento||""))&&(!f.modal.size||f.modal.has(modalOf(it)))&&termPass(it,f,tm)&&(!f.soon||isSoon(it));
+}
+function isFiltering(f){ return !!(f.tier.size||f.fase.size||f.depto.size||f.modal.size||f.term.size||f.soon); }
 function countBy(items,fn){ var m=new Map(); items.forEach(function(x){ var v=fn(x); if(v) m.set(v,(m.get(v)||0)+1); }); return m; }
 function focusFilter(key){
   var bs=document.querySelectorAll(".fchip[data-fk]");
@@ -475,28 +526,57 @@ function clearFilters(rid){
   FILT[rid]=null; Object.keys(SHOWN).forEach(function(k){ if(k.indexOf(rid+":")===0) delete SHOWN[k]; });
   renderRadar();
 }
-/* Filter chips for what the radar actually holds: a group appears only when it has two or more values to choose from. */
-function filterBar(rid,items,f){
+/* Side panel: filter groups for what the radar actually holds. A group appears only when it has two or more values to choose from.
+   Long lists (departamento, modalidad) are folded unless one of their values is chosen. On narrow screens the panel hides behind a "Filtros" button. */
+var GSTATE={}, FPANEL=new Set(); /* GSTATE: what the viewer chose for each group (true = shown, false = hidden), kept across re-renders */
+function nActive(f){ return f.tier.size+f.fase.size+f.depto.size+f.modal.size+f.term.size+(f.soon?1:0); }
+function filterBar(rid,items,f,tm,terms){
   var tiers=countBy(items,tierOf), fases=countBy(items,faseOf), deptos=countBy(items,function(x){return x.departamento||"";}), modals=countBy(items,modalOf);
   var nSoon=items.filter(isSoon).length;
+  var termCount=new Map(), nNone=0;
+  if(terms.length) items.forEach(function(x){ var m=tm.get(x.id)||[]; if(!m.length) nNone++; m.forEach(function(w){ termCount.set(w,(termCount.get(w)||0)+1); }); });
+  if(nNone) termCount.set(NO_TERM,nNone);
   /* A value chosen earlier that the radar no longer holds must not hide everything. */
-  [["tier",tiers],["fase",fases],["depto",deptos],["modal",modals]].forEach(function(p){ Array.from(f[p[0]]).forEach(function(v){ if(!p[1].has(v)) f[p[0]].delete(v); }); });
+  [["tier",tiers],["fase",fases],["depto",deptos],["modal",modals],["term",termCount]].forEach(function(p){ Array.from(f[p[0]]).forEach(function(v){ if(!p[1].has(v)) f[p[0]].delete(v); }); });
   if(f.soon&&!nSoon) f.soon=false;
-  function chip(dim,val,label,n){
+  function chip(dim,val,label,n,tone){
     var on=dim==="soon"?f.soon:f[dim].has(val);
     return h("button",{class:"fchip",type:"button","aria-pressed":String(on),"data-fk":rid+"|"+dim+"|"+(val||""),
-      onclick:function(){ toggleFilter(rid,dim,val); }},label+" ("+n+")");
+      onclick:function(){ toggleFilter(rid,dim,val); }},
+      tone?h("span",{class:"fdot "+tone,"aria-hidden":"true"}):null,h("span",{class:"flab"},label),h("span",{class:"fcount"},String(n)));
   }
-  function group(label,chips){ return chips.length>1?h("div",{class:"fgroup",role:"group","aria-label":label},h("span",{class:"flabel"},label),chips):null; }
-  var tierChips=["alta","media"].filter(function(k){return tiers.has(k);}).map(function(k){ return chip("tier",k,k==="alta"?"Alta":"Media",tiers.get(k)); });
-  var faseChips=Array.from(fases.keys()).sort(function(a,b){return fases.get(b)-fases.get(a);}).map(function(k){ return chip("fase",k,k,fases.get(k)); });
+  /* Every group can be shown or hidden. Short ones (relevancia, fase) start shown; long ones start hidden unless a value is chosen.
+     What the viewer picks wins from then on. */
+  function group(label,chips,dim,startOpen){
+    if(chips.length<2) return null;
+    var key=rid+"|"+dim, nOn=f[dim].size;
+    var det=h("details",{class:"fgroup",role:"group","aria-label":label},
+      h("summary",{class:"flabel"},label,nOn?h("span",{class:"fpill"},String(nOn)):null),h("div",{class:"fchips"},chips));
+    var initial=Object.prototype.hasOwnProperty.call(GSTATE,key)?GSTATE[key]:(startOpen||nOn>0);
+    var last=initial; /* the toggle event that follows the line below changes nothing, so it is not recorded */
+    det.open=initial;
+    det.addEventListener("toggle",function(){ if(det.open!==last){ last=det.open; GSTATE[key]=det.open; } });
+    return det;
+  }
+  var tierChips=["alta","media"].filter(function(k){return tiers.has(k);}).map(function(k){ return chip("tier",k,k==="alta"?"Alta":"Media",tiers.get(k),k); });
+  var faseChips=Array.from(fases.keys()).sort(function(a,b){return fases.get(b)-fases.get(a);}).map(function(k){ return chip("fase",k,k,fases.get(k),(FASE_CLS[k.toLowerCase()]||"").trim()); });
   var deptoChips=Array.from(deptos.keys()).sort(function(a,b){return deptos.get(b)-deptos.get(a);}).map(function(k){ return chip("depto",k,k,deptos.get(k)); });
   var modalChips=Array.from(modals.keys()).sort(function(a,b){return modals.get(b)-modals.get(a);}).map(function(k){ return chip("modal",k,k,modals.get(k)); });
-  var kids=[group("Relevancia",tierChips),group("Fase",faseChips),group("Departamento",deptoChips),group("Modalidad",modalChips),
-    nSoon&&nSoon<items.length?h("div",{class:"fgroup"},chip("soon","","Cierra en 7 días o menos",nSoon)):null];
+  var termKeys=Array.from(termCount.keys()).filter(function(k){return k!==NO_TERM;}).sort(function(a,b){return termCount.get(b)-termCount.get(a)||terms.indexOf(a)-terms.indexOf(b);});
+  if(termCount.has(NO_TERM)) termKeys.push(NO_TERM);
+  var termChips=termKeys.map(function(k){ return chip("term",k,k===NO_TERM?"Sin palabra clave":k,termCount.get(k)); });
+  var kids=[group("Relevancia",tierChips,"tier",true),group("Fase",faseChips,"fase",true),group("Departamento",deptoChips,"depto"),group("Modalidad",modalChips,"modal"),group("Palabra clave",termChips,"term"),
+    nSoon&&nSoon<items.length?h("div",{class:"fgroup"},h("div",{class:"fchips"},chip("soon","","Cierra en 7 días o menos",nSoon))):null];
   if(!kids.some(Boolean)) return null;
-  if(isFiltering(f)) kids.push(h("button",{class:"btn quiet",type:"button",onclick:function(){ clearFilters(rid); }},"Quitar filtros"));
-  return h("div",{class:"fbar",role:"region","aria-label":"Filtros"},kids);
+  var n=nActive(f), open=FPANEL.has(rid);
+  var btn=h("button",{class:"fbtn",type:"button","aria-expanded":String(open),onclick:function(){
+    var on=aside.classList.toggle("open"); btn.setAttribute("aria-expanded",String(on));
+    if(on) FPANEL.add(rid); else FPANEL.delete(rid);
+  }},"Filtros"+(n?" ("+n+")":""));
+  var head=h("div",{class:"fhead"},h("span",{class:"ftitle"},"Filtros",n?h("span",{class:"fpill",title:n===1?"1 filtro activo":n+" filtros activos"},String(n)):null),
+    n?h("button",{class:"btn quiet",type:"button",onclick:function(){ clearFilters(rid); }},"Quitar filtros"):null);
+  var aside=h("aside",{class:"fside"+(open?" open":""),"aria-label":"Filtros"},btn,h("div",{class:"fbar fpanel",role:"region","aria-label":"Filtros"},head,kids));
+  return aside;
 }
 /* A long list shows 25 at a time. */
 function resList(items,key,seen,rid){
@@ -537,9 +617,11 @@ function radarCard(r){
   items.sort(byTier);
   var nNew=items.filter(function(x){return !seen.has(x.id)}).length;
   /* Filters only exist for 3+ processes; with fewer, any earlier choice is ignored so nothing is hidden without a way to undo it. */
+  var terms=strs(Array.isArray(r.terminos)?r.terminos:r.terminosSinCierre), tm=new Map();
+  if(terms.length) items.forEach(function(x){ tm.set(x.id,termsIn(x,terms)); });
   var f=items.length>=3?filtOf(r.id):newFilters();
-  var bar=items.length>=3?filterBar(r.id,items,f):null;
-  var shownItems=items.filter(function(x){return passes(x,f)});
+  var bar=items.length>=3?filterBar(r.id,items,f,tm,terms):null;
+  var shownItems=items.filter(function(x){return passes(x,f,tm)});
   var fresh=shownItems.filter(function(x){return !seen.has(x.id)}), old=shownItems.filter(function(x){return seen.has(x.id)});
   var card=h("article",{class:"card"}), chips=[];
   (Array.isArray(r.incluir)?r.incluir:[]).forEach(function(x){ chips.push(h("span",{class:"chip"},x)); });
@@ -557,16 +639,18 @@ function radarCard(r){
     h("div",{class:"rtitle"},toggle,nNew?h("span",{class:"badge-new"},nNew===1?"1 nuevo":nNew+" nuevos"):null)));
   if(!open){ card.append(h("p",{class:"rsum"},radarSummary(res,items))); return card; }
   if(typeof r.busco==="string"&&r.busco.trim()) card.append(h("p",{class:"busco"},h("b",null,"Busca: "),r.busco.trim()));
-  card.append(h("div",{class:"rfilters"},chips));
-  /* The words Claude uses to choose what to read first (read-only, folded). Radars saved before 0.1.48 call them terminosSinCierre. */
-  var terms=strs(Array.isArray(r.terminos)?r.terminos:r.terminosSinCierre), exTerms=strs(r.excluirSinCierre);
-  if(terms.length||exTerms.length){
-    var tdet=h("details",{class:"older"},h("summary",null,"Términos de búsqueda ("+terms.length+")"),
-      h("div",{class:"rfilters"},terms.map(function(x){return h("span",{class:"chip"},x);}),exTerms.map(function(x){return h("span",{class:"chip ex"},"sin "+x);})),
-      h("p",{class:"pending"},"Claude los usa para decidir qué procesos lee primero y cuáles sin fecha de cierre lee. Para cambiarlos, díselo a Claude."));
-    if(TERMS_OPEN.has(r.id)) tdet.open=true;
-    tdet.addEventListener("toggle",function(){ if(tdet.open) TERMS_OPEN.add(r.id); else TERMS_OPEN.delete(r.id); });
-    card.append(tdet);
+  /* Filters, modality and the words Claude uses to choose what to read first, folded by default. Radars saved before 0.1.49 call the words terminosSinCierre. */
+  var exTerms=strs(r.excluirSinCierre);
+  if(chips.length||terms.length||exTerms.length){
+    var ddet=h("details",{class:"rdetails"},h("summary",null,"Detalles del radar"),
+      chips.length?h("div",{class:"rfilters"},chips):null,
+      terms.length||exTerms.length?h("div",{class:"rterms"},
+        h("h3",{class:"plabel"},"Términos de búsqueda ("+terms.length+")"),
+        h("div",{class:"rfilters"},terms.map(function(x){return h("span",{class:"chip"},x);}),exTerms.map(function(x){return h("span",{class:"chip ex"},"sin "+x);})),
+        h("p",{class:"pending"},"Claude los usa para decidir qué procesos lee primero y cuáles sin fecha de cierre lee. Para cambiarlos, díselo a Claude.")):null);
+    if(TERMS_OPEN.has(r.id)) ddet.open=true;
+    ddet.addEventListener("toggle",function(){ if(ddet.open) TERMS_OPEN.add(r.id); else TERMS_OPEN.delete(r.id); });
+    card.append(ddet);
   }
   if(!res){
     card.append(h("p",{class:"pending"},"Aún no hay resultados. ",sayLine(SAY.radar)));
@@ -576,19 +660,20 @@ function radarCard(r){
     ?"Ninguno de los procesos abiertos revisados encaja con lo que buscas. Para ver si salió alguno, pregúntale a Claude «qué licitaciones nuevas hay»."
     :"Ningún proceso abierto cumplía este radar en la última actualización."));
   else {
-    if(bar) card.append(bar);
-    if(!shownItems.length) card.append(h("p",{class:"pending"},"Ningún proceso cumple estos filtros."));
+    var main=h("div",{class:"rmain"});
+    if(!shownItems.length) main.append(h("p",{class:"pending"},"Ningún proceso cumple estos filtros."));
     else {
-      if(fresh.length) card.append(resList(fresh,r.id+":new",seen,r.id));
-      else card.append(h("p",{class:"pending"},isFiltering(f)?"Sin procesos nuevos con estos filtros.":"Sin procesos nuevos desde la última vez."));
+      if(fresh.length) main.append(resList(fresh,r.id+":new",seen,r.id));
+      else main.append(h("p",{class:"pending"},isFiltering(f)?"Sin procesos nuevos con estos filtros.":"Sin procesos nuevos desde la última vez."));
       if(old.length){
         var det0=h("details",{class:"older"},h("summary",null,"Ya vistos ("+old.length+")"));
         if(SEEN_OPEN.has(r.id)) det0.open=true;
         det0.addEventListener("toggle",function(){ if(det0.open) SEEN_OPEN.add(r.id); else SEEN_OPEN.delete(r.id); });
         det0.append(resList(old,r.id+":old",seen,r.id));
-        card.append(det0);
+        main.append(det0);
       }
     }
+    card.append(h("div",{class:"rbody"+(bar?" withside":"")},bar,main));
   }
   var foot="Datos al "+fmtDate(res.datosAl,true)+" · "+(typeof res.revisados==="number"
     ?"Claude leyó "+res.revisados+" procesos abiertos"+(typeof res.revisadosSinCierre==="number"&&res.revisadosSinCierre>0?" y "+res.revisadosSinCierre+" sin fecha de cierre,":"")+" y guardó "+all.length+" que encajan"
