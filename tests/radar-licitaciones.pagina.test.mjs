@@ -225,7 +225,7 @@ test("Radar: los procesos sin fecha de cierre van después de los que sí tienen
   const it = (id, extra) => Object.assign({ id, entidad: "ENT " + id, objeto: "OBJ " + id, valor: 5, modalidad: "Contratación régimen especial",
     url: "https://community.secop.gov.co/" + id, estado: "Publicado", fase: "Presentación de ofertas" }, extra);
   const tweak = (cols) => {
-    cols.radars[1].data = { name: "Radar B", createdAt: "2026-01-02T00:00:00Z", busco: "IA", terminosSinCierre: ["inteligencia artificial"], seen: [] };
+    cols.radars[1].data = { name: "Radar B", createdAt: "2026-01-02T00:00:00Z", busco: "IA", terminos: ["inteligencia artificial"], seen: [] };
     cols.radarResults[1].data = { total: 3, revisados: 100, revisadosSinCierre: 40, datosAl: "2026-01-01T08:00:00", items: [
       it("CO1.REQ.SIN.ALTA", { relevancia: "alta", motivo: "Plataforma de IA", cierre: null, sinCierre: true, publicado: "2026-12-01" }),
       it("CO1.REQ.CON.MEDIA", { relevancia: "media", motivo: "Licencias", cierre: "2099-03-01" }),
@@ -309,6 +309,37 @@ test("Filtros del radar: por relevancia, fase y departamento, sin escribir en la
     assert.equal(ids().length, 4, "quitar filtros los devuelve todos");
     assert.match(text(b().querySelector(".badge-new")), /4 nuevos/, "el contador de nuevos no depende del filtro");
   } finally { close(); }
+});
+
+test("Radar: los términos de búsqueda se ven plegados y de solo lectura; un radar viejo muestra los suyos", async () => {
+  const base = { name: "Radar B", createdAt: "2026-01-02T00:00:00Z", busco: "IA", seen: [] };
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak: (cols) => {
+    cols.radars[1].data = Object.assign({}, base, { terminos: ["inteligencia artificial", "chatbot"], excluirSinCierre: ["refrigerios"] });
+  } });
+  try {
+    assert.deepEqual(errors, []);
+    const b = [...d.querySelectorAll("#radars article.card")][1];
+    const det = [...b.querySelectorAll("details")].find((x) => /^Términos de búsqueda/.test(text(x.querySelector("summary"))));
+    assert.ok(det, "hay un bloque de términos");
+    assert.equal(det.open, false, "va plegado");
+    assert.match(text(det.querySelector("summary")), /\(2\)/, "cuenta los términos");
+    assert.deepEqual([...det.querySelectorAll(".chip")].map((x) => text(x)), ["inteligencia artificial", "chatbot", "sin refrigerios"]);
+    assert.equal(det.querySelectorAll("button, input").length, 0, "solo lectura: sin botones ni campos");
+    assert.match(text(det), /díselo a Claude/);
+    assert.doesNotMatch(text(b), /null|undefined/);
+  } finally { close(); }
+  const viejo = await render({ tab: "radar", open: { rB: true }, tweak: (cols) => {
+    cols.radars[1].data = Object.assign({}, base, { terminosSinCierre: ["machine learning"] });
+  } });
+  try {
+    assert.deepEqual(viejo.errors, []);
+    assert.match(text(viejo.d.querySelectorAll("#radars article.card")[1]), /Términos de búsqueda \(1\)/, "un radar de la 0.1.45 a la 0.1.47 sigue mostrando sus términos");
+  } finally { viejo.close(); }
+  const sin = await render({ tab: "radar", open: { rB: true }, tweak: (cols) => { cols.radars[1].data = Object.assign({}, base); } });
+  try {
+    assert.deepEqual(sin.errors, []);
+    assert.doesNotMatch(text(sin.d.querySelectorAll("#radars article.card")[1]), /Términos de búsqueda/, "sin términos no aparece el bloque");
+  } finally { sin.close(); }
 });
 
 test("Filtros: el grupo «Modalidad» filtra, se combina con los demás y no cuenta el relleno", async () => {

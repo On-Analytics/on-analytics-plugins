@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.47">
+<meta name="radar-licitaciones-version" content="0.1.48">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos / Perfil. The page only reads its db (the profile tab is read-only); Claude writes it from the chat. */
@@ -518,6 +518,7 @@ function setOpen(id,v){
   var b=document.querySelector('.rtoggle[data-rid="'+id.replace(/["\\]/g,"")+'"]'); if(b) b.focus();
 }
 var SEEN_OPEN=new Set(); /* "Ya vistos" sections the viewer opened, kept across re-renders of this view */
+var TERMS_OPEN=new Set(); /* same for the folded "Términos de búsqueda" */
 function radarSummary(res,items){
   if(!res) return "Aún no hay resultados.";
   var total=typeof res.total==="number"?res.total:items.length, parts=[];
@@ -557,6 +558,16 @@ function radarCard(r){
   if(!open){ card.append(h("p",{class:"rsum"},radarSummary(res,items))); return card; }
   if(typeof r.busco==="string"&&r.busco.trim()) card.append(h("p",{class:"busco"},h("b",null,"Busca: "),r.busco.trim()));
   card.append(h("div",{class:"rfilters"},chips));
+  /* The words Claude uses to choose what to read first (read-only, folded). Radars saved before 0.1.48 call them terminosSinCierre. */
+  var terms=strs(Array.isArray(r.terminos)?r.terminos:r.terminosSinCierre), exTerms=strs(r.excluirSinCierre);
+  if(terms.length||exTerms.length){
+    var tdet=h("details",{class:"older"},h("summary",null,"Términos de búsqueda ("+terms.length+")"),
+      h("div",{class:"rfilters"},terms.map(function(x){return h("span",{class:"chip"},x);}),exTerms.map(function(x){return h("span",{class:"chip ex"},"sin "+x);})),
+      h("p",{class:"pending"},"Claude los usa para decidir qué procesos lee primero y cuáles sin fecha de cierre lee. Para cambiarlos, díselo a Claude."));
+    if(TERMS_OPEN.has(r.id)) tdet.open=true;
+    tdet.addEventListener("toggle",function(){ if(tdet.open) TERMS_OPEN.add(r.id); else TERMS_OPEN.delete(r.id); });
+    card.append(tdet);
+  }
   if(!res){
     card.append(h("p",{class:"pending"},"Aún no hay resultados. ",sayLine(SAY.radar)));
     return card;

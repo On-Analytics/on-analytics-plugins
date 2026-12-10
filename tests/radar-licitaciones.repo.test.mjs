@@ -146,7 +146,7 @@ test("el lector juzga página por página y da un veredicto por cada id", () => 
 
 test("procesos sin fecha de cierre: campos en el esquema, lectura aparte en la skill y excepción acotada en el lector", () => {
   const esquema = read("skills/radar/references/esquema.md");
-  for (const campo of ["terminosSinCierre", "excluirSinCierre", "revisadosSinCierre", "sinCierre"]) {
+  for (const campo of ["terminos", "excluirSinCierre", "revisadosSinCierre", "sinCierre"]) {
     assert.ok(esquema.includes("| `" + campo + "` |"), `falta el campo ${campo}`);
   }
   assert.match(esquema, /`incluir_sin_fecha_de_cierre: true`/);
@@ -155,7 +155,7 @@ test("procesos sin fecha de cierre: campos en el esquema, lectura aparte en la s
   assert.match(skill, /^## Leer los procesos sin fecha de cierre$/m);
   assert.match(skill, /`incluir_sin_fecha_de_cierre: true`/);
   assert.match(skill, /solo juzgas los que traen `sin_plazo: true`/);
-  assert.match(skill, /eligen qué leer, nunca qué encaja/, "las palabras no deciden qué encaja");
+  assert.match(skill, /nunca qué encaja ni qué se descarta entre lo que tiene fecha de cierre/, "las palabras no deciden qué encaja");
   assert.match(skill, /No los muestres en la confirmación/);
   const agente = read("agents/lector-procesos.md");
   assert.match(agente, /Nunca pases `frases_incluir`, `frases_excluir`, `texto` ni `tipo_contrato`/, "la regla general sigue");
@@ -171,4 +171,35 @@ test("al actualizar, el desde lleva un margen por el retraso de los datos y cada
   assert.doesNotMatch(skill, /`desde` = la fecha \(`AAAA-MM-DD`\) de `datosAl`/, "ya no se pide desde la fecha exacta");
   assert.match(skill, /Cada id va una sola vez/, "el margen no duplica lo guardado");
   assert.match(read("skills/radar/references/esquema.md"), /10 días antes de la fecha de `datosAl`/);
+});
+
+test("términos: con fecha de cierre se lee en dos partes (los que los mencionan y todos los demás) y el juicio es el mismo", () => {
+  const esquema = read("skills/radar/references/esquema.md");
+  assert.ok(esquema.includes("| `terminos` |"), "el campo se llama terminos");
+  assert.doesNotMatch(esquema, /\| `terminosSinCierre` \|/, "el campo viejo ya no es un campo del radar");
+  assert.match(esquema, /Un radar de la 0\.1\.45 a la 0\.1\.47 los guardó como `terminosSinCierre`/, "dice cómo se convierte el viejo");
+  assert.match(esquema, /\| Todos los demás \| `frases_excluir` = `terminos` \|/, "la segunda parte excluye los mismos términos");
+  const skill = read("skills/radar/SKILL.md");
+  assert.match(skill, /\*\*Con `terminos`, son dos partes\*\*/);
+  assert.match(skill, /`frases_excluir` = `terminos`\) \*\*|\(`frases_excluir` = `terminos`\)/, "la parte de los demás excluye los términos");
+  assert.match(skill, /Las dos juntas son todo lo abierto con fecha de cierre, sin repetir ninguno/);
+  assert.match(skill, /haber salido por un término no cambia el juicio/, "el juicio es igual en las dos partes");
+  assert.match(skill, /que mencione un término no lo hace relevante ni irrelevante/);
+  assert.doesNotMatch(skill, /la mención literal cuenta como evidencia/, "no hay regla extra para los que mencionan un término");
+  assert.match(skill, /pásalos a `terminos` tal cual y borra el campo viejo/, "actualizar convierte terminosSinCierre");
+  const agente = read("agents/lector-procesos.md");
+  assert.match(agente, /juzgas igual un proceso que mencione un término que uno que no/);
+});
+
+test("términos nuevos: al actualizar se agregan solos desde los alta sin fecha de cierre, sin preguntar ni mencionarlos", () => {
+  const skill = read("skills/radar/SKILL.md");
+  assert.match(skill, /\*\*Términos nuevos\.\*\*/);
+  assert.match(skill, /los `alta` sin fecha de cierre \(`sinCierre: true`\)/, "solo mira los alta sin cierre");
+  assert.match(skill, /al menos 2 procesos `alta` distintos/);
+  assert.match(skill, /Máximo 3 por actualización, y nunca pases de 15 `terminos`/);
+  assert.match(skill, /\*\*Se agregan solos y no se mencionan\*\*/);
+  assert.doesNotMatch(skill, /¿Los agrego\?/, "ya no se pregunta");
+  assert.doesNotMatch(skill, /La única propuesta permitida/, "no hay propuesta al final de la respuesta");
+  assert.match(skill, /Los términos que usa \(`terminos`/, "Listar muestra los términos");
+  assert.match(skill, /Si el usuario pide agregar o quitar términos, hazlo sin la confirmación/);
 });
