@@ -1,6 +1,6 @@
 ---
 name: radar
-description: Busca licitaciones abiertas de SECOP (contratación pública de Colombia) para lo que el usuario ofrece, y las guarda como búsquedas (radares) en su página «Radar de Licitaciones» para mostrarle las nuevas cuando pregunte. Úsala siempre que el usuario quiera encontrar licitaciones, procesos u oportunidades para vender al Estado, aunque no diga «radar»: «busca licitaciones de…», «qué licitaciones hay para mí», «hay procesos abiertos de…», «avísame cuando salgan licitaciones de…», «quiero venderle al Estado». También para crear, cambiar, borrar, listar o actualizar sus radares, y para «qué hay nuevo» o «qué licitaciones nuevas hay».
+description: "Busca licitaciones abiertas de SECOP (contratación pública de Colombia) para lo que el usuario ofrece, y las guarda como búsquedas (radares) en su página «Radar de Licitaciones» para mostrarle las nuevas cuando pregunte. Úsala siempre que el usuario quiera encontrar licitaciones, procesos u oportunidades para vender al Estado, aunque no diga «radar»: «busca licitaciones de…», «qué licitaciones hay para mí», «hay procesos abiertos de…», «avísame cuando salgan licitaciones de…», «quiero venderle al Estado». También para crear, cambiar, borrar, listar o actualizar sus radares, y para «qué hay nuevo» o «qué licitaciones nuevas hay»."
 ---
 
 # Radares de licitaciones

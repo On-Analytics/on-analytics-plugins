@@ -263,3 +263,23 @@ test("aviso: está en el README, en el del plugin y en CLAUDE.md, y su versión 
   assert.match(claude, /Skills: `instalar`, `radar`, `seguimiento`, `perfil`, `aviso`/);
   assert.match(claude, /\*\*Aviso por correo \(`aviso`\)\.\*\*/);
 });
+
+test("el frontmatter de skills y agentes es YAML válido, con name y description", async () => {
+  const { parse } = await import("yaml");
+  const archivos = [];
+  for (const s of readdirSync(new URL("skills/", base))) archivos.push(`skills/${s}/SKILL.md`);
+  for (const a of readdirSync(new URL("agents/", base))) archivos.push(`agents/${a}`);
+  for (const f of archivos) {
+    const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(read(f));
+    assert.ok(m, `${f} no tiene frontmatter`);
+    let d;
+    try {
+      d = parse(m[1]);
+    } catch (e) {
+      assert.fail(`${f}: YAML inválido (¿un «: » en la descripción sin comillas?): ${e.message.split("\n")[0]}`);
+    }
+    assert.equal(typeof d.name, "string", `${f}: falta name`);
+    assert.equal(typeof d.description, "string", `${f}: description no es texto`);
+    assert.ok(d.description.length > 20, `${f}: description vacía`);
+  }
+});

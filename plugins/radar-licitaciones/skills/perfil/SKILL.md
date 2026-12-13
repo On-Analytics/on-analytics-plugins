@@ -1,6 +1,6 @@
 ---
 name: perfil
-description: Crea, muestra o actualiza el perfil de la empresa del usuario como proveedor del Estado (qué ofrece, qué no hace, dónde trabaja, tamaño de contratos, capacidad, experiencia, certificaciones), guardado en su página «Radar de Licitaciones» para que sus radares de SECOP busquen mejor. Úsala cuando el usuario hable de su empresa o pida ver o cambiar su perfil: «mi empresa hace…», «también ofrecemos…», «ya no trabajamos en…», «tenemos certificación ISO…», «podemos contratar hasta…», «mi NIT es…», «qué sabes de mi empresa», «actualiza mi perfil». No busca licitaciones; eso lo hace la skill radar.
+description: "Crea, muestra o actualiza el perfil de la empresa del usuario como proveedor del Estado (qué ofrece, qué no hace, dónde trabaja, tamaño de contratos, capacidad, experiencia, certificaciones), guardado en su página «Radar de Licitaciones» para que sus radares de SECOP busquen mejor. Úsala cuando el usuario hable de su empresa o pida ver o cambiar su perfil: «mi empresa hace…», «también ofrecemos…», «ya no trabajamos en…», «tenemos certificación ISO…», «podemos contratar hasta…», «mi NIT es…», «qué sabes de mi empresa», «actualiza mi perfil». No busca licitaciones; eso lo hace la skill radar."
 ---
 
 # Perfil de la empresa

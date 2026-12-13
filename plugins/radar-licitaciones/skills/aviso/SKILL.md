@@ -1,6 +1,6 @@
 ---
 name: aviso
-description: Actualiza los radares de licitaciones del usuario y le envía por correo solo lo nuevo, sin que él lo pida cada vez. Pensada para una alerta o tarea programada («cada mañana, avísame por correo si hay licitaciones nuevas en mis radares»). Úsala cuando la tarea diga que envíe un aviso, correo o resumen de licitaciones nuevas. No crea ni cambia radares, y no responde en el chat lo que hay de nuevo: para eso está la skill radar.
+description: "Actualiza los radares de licitaciones del usuario y le envía por correo solo lo nuevo, sin que él lo pida cada vez. Pensada para una alerta o tarea programada («cada mañana, avísame por correo si hay licitaciones nuevas en mis radares»). Úsala cuando la tarea diga que envíe un aviso, correo o resumen de licitaciones nuevas. No crea ni cambia radares, y no responde en el chat lo que hay de nuevo: para eso está la skill radar."
 ---
 
 # Aviso por correo de licitaciones nuevas
