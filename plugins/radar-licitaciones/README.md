@@ -38,6 +38,7 @@ Luego pide, por ejemplo: «instala mi radar de licitaciones», «busca licitacio
 | `skills/radar` | Crea, cambia, borra, lista y actualiza radares; responde qué hay nuevo. |
 | `skills/seguimiento` | Agrega o quita procesos seguidos y los actualiza. |
 | `skills/perfil` | Crea, muestra o cambia el perfil de la empresa. |
+| `skills/aviso` | Para una alerta programada: actualiza los radares y envía por correo solo los procesos nuevos. Necesita el conector de Gmail. |
 | `agents/lector-procesos` | Lee una parte de los procesos abiertos y devuelve los que encajan. |
 | `.mcp.json` | Conector SECOP-Analista. |
 

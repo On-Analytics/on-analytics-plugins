@@ -633,3 +633,20 @@ test("Pestañas: tres, con el perfil visible solo en la suya y recorridas con el
     assert.match(text(d.querySelector("#hint")), /actualiza mis procesos/, "al salir del perfil, el encabezado vuelve a su frase");
   } finally { close(); }
 });
+
+// ---- Skill «aviso» (0.1.50): la página ignora la colección «correos» ----
+test("Aviso: con documentos en «correos» la página se pinta igual, sin errores y sin mostrarlos", async () => {
+  const base = await render({ tab: "radar", open: { rA: true, rB: true } });
+  const con = await render({ tab: "radar", open: { rA: true, rB: true }, tweak: (cols) => {
+    cols.correos = [
+      { id: "rA", data: { ids: ["CO1.REQ.NUEVO", "CO1.REQ.VISTO"], enviadoAt: "2026-01-03T10:00:00Z" } },
+      { id: "rB", data: { ids: ["CO1.REQ.SOLO.RADAR"], enviadoAt: "2026-01-03T10:00:00Z" } },
+    ];
+  } });
+  try {
+    assert.deepEqual(con.errors, []);
+    assert.equal(text(con.d.querySelector("#app")), text(base.d.querySelector("#app")), "mismo contenido con y sin «correos»");
+    assert.match(text(con.d.querySelector("#radars article.card .badge-new")), /1 nuevo/, "«nuevo» sigue saliendo de seen, no de correos");
+    assert.doesNotMatch(text(con.d.querySelector("#app")), /enviadoAt|correos/);
+  } finally { base.close(); con.close(); }
+});
