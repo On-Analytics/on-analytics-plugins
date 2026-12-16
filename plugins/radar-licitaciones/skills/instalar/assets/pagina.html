@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.55">
+<meta name="radar-licitaciones-version" content="0.1.56">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos / Perfil. The page only reads its db (the profile tab is read-only); Claude writes it from the chat. */
@@ -545,7 +545,7 @@ function filterBar(rid,items,f,tm,terms){
       onclick:function(){ toggleFilter(rid,dim,val); }},
       tone?h("span",{class:"fdot "+tone,"aria-hidden":"true"}):null,h("span",{class:"flab"},label),h("span",{class:"fcount"},String(n)));
   }
-  /* Every group can be shown or hidden. Short ones (relevancia, fase) start shown; long ones start hidden unless a value is chosen.
+  /* Every group can be shown or hidden. All start hidden unless a value is chosen in them.
      What the viewer picks wins from then on. */
   function group(label,chips,dim,startOpen){
     if(chips.length<2) return null;
@@ -565,7 +565,7 @@ function filterBar(rid,items,f,tm,terms){
   var termKeys=Array.from(termCount.keys()).filter(function(k){return k!==NO_TERM;}).sort(function(a,b){return termCount.get(b)-termCount.get(a)||terms.indexOf(a)-terms.indexOf(b);});
   if(termCount.has(NO_TERM)) termKeys.push(NO_TERM);
   var termChips=termKeys.map(function(k){ return chip("term",k,k===NO_TERM?"Sin palabra clave":k,termCount.get(k)); });
-  var kids=[group("Relevancia",tierChips,"tier",true),group("Fase",faseChips,"fase",true),group("Departamento",deptoChips,"depto"),group("Modalidad",modalChips,"modal"),group("Palabra clave",termChips,"term"),
+  var kids=[group("Relevancia",tierChips,"tier"),group("Fase",faseChips,"fase"),group("Departamento",deptoChips,"depto"),group("Modalidad",modalChips,"modal"),group("Palabra clave",termChips,"term"),
     nSoon&&nSoon<items.length?h("div",{class:"fgroup"},h("div",{class:"fchips"},chip("soon","","Cierra en 7 días o menos",nSoon))):null];
   if(!kids.some(Boolean)) return null;
   var n=nActive(f), open=FPANEL.has(rid);

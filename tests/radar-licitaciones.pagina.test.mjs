@@ -373,7 +373,7 @@ test("Filtros: el grupo «Modalidad» filtra, se combina con los demás y no cue
   } finally { close(); }
 });
 
-test("Filtros en una columna lateral: panel junto a los resultados, grupos largos plegados, conteo de activos y detalles plegados", async () => {
+test("Filtros en una columna lateral: panel junto a los resultados, grupos plegados por defecto, conteo de activos y detalles plegados", async () => {
   const tweak = (cols) => {
     filtrable(cols);
     const m = ["Selección abreviada subasta inversa", "Contratación régimen especial", "Contratación régimen especial", "Mínima cuantía"];
@@ -396,19 +396,17 @@ test("Filtros en una columna lateral: panel junto a los resultados, grupos largo
     assert.match(text(det), /Antioquia/, "el detalle trae los departamentos del radar");
     const grupo = (n) => [...b().querySelectorAll(".fgroup")].find((g) => new RegExp("^" + n).test(text(g.querySelector(".flabel"))));
     for (const g of ["Relevancia", "Fase", "Departamento", "Modalidad"]) assert.equal(grupo(g).tagName, "DETAILS", g + " se puede mostrar u ocultar");
-    assert.equal(grupo("Relevancia").open, true, "los grupos cortos empiezan abiertos");
-    assert.equal(grupo("Fase").open, true);
-    assert.equal(grupo("Departamento").open, false, "los grupos largos empiezan plegados");
-    assert.equal(grupo("Modalidad").open, false);
-    /* ocultar un grupo corto lo deja oculto aunque la lista se vuelva a pintar */
+    for (const g of ["Relevancia", "Fase", "Departamento", "Modalidad"]) assert.equal(grupo(g).open, false, g + " empieza plegado");
+    /* mostrar un grupo lo deja abierto aunque la lista se vuelva a pintar */
     const rel = grupo("Relevancia");
-    rel.open = false; rel.dispatchEvent(new d.defaultView.Event("toggle"));
+    rel.open = true; rel.dispatchEvent(new d.defaultView.Event("toggle"));
     click([...grupo("Modalidad").querySelectorAll(".fchip")][0]);
-    assert.equal(grupo("Relevancia").open, false, "lo que el usuario oculta se queda oculto");
+    assert.equal(grupo("Relevancia").open, true, "lo que el usuario muestra se queda abierto");
     assert.equal(grupo("Modalidad").open, true, "un grupo con un valor elegido se abre");
     click([...b().querySelectorAll(".fhead .btn")].find((x) => /Quitar filtros/.test(text(x))));
-    assert.equal(grupo("Relevancia").open, false, "quitar filtros no cambia lo que el usuario ocultó");
+    assert.equal(grupo("Relevancia").open, true, "quitar filtros no cambia lo que el usuario abrió");
     const fase = grupo("Fase");
+    fase.open = true; fase.dispatchEvent(new d.defaultView.Event("toggle"));
     fase.open = false; fase.dispatchEvent(new d.defaultView.Event("toggle"));
     fase.open = true; fase.dispatchEvent(new d.defaultView.Event("toggle"));
     click([...grupo("Modalidad").querySelectorAll(".fchip")][0]);
