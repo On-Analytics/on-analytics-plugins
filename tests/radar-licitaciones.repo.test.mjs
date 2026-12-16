@@ -154,7 +154,7 @@ test("procesos sin fecha de cierre: campos en el esquema, una sola lectura con l
   const skill = read("skills/radar/SKILL.md");
   assert.doesNotMatch(skill, /^## Leer los procesos sin fecha de cierre$/m, "ya no es una lectura aparte");
   assert.match(skill, /`incluir_sin_fecha_de_cierre: true`, `frases_incluir` = `terminos` y `frases_excluir` = `excluirSinCierre`/);
-  assert.match(skill, /eligen qué se lee \(con y sin fecha de cierre, de los últimos 30 días\), nunca qué encaja/, "las palabras no deciden qué encaja");
+  assert.match(skill, /eligen qué se lee \(con y sin fecha de cierre, de los últimos 90 días\), nunca qué encaja/, "las palabras no deciden qué encaja");
   assert.match(skill, /No los muestres en la confirmación/);
   const agente = read("agents/lector-procesos.md");
   assert.match(agente, /Nunca pases `frases_incluir`, `frases_excluir`, `texto` ni `tipo_contrato`/, "la regla general sigue");
@@ -166,19 +166,19 @@ test("procesos sin fecha de cierre: campos en el esquema, una sola lectura con l
 test("al actualizar, el desde lleva un margen por el retraso de los datos y cada id se guarda una sola vez", () => {
   const skill = read("skills/radar/SKILL.md");
   assert.match(skill, /`desde` = 10 días antes de la fecha \(`AAAA-MM-DD`\) de `datosAl`/, "lo nuevo con cierre lleva margen");
-  assert.match(skill, /Nunca vayas más atrás de hace 30 días/, "la ventana es de 30 días");
+  assert.match(skill, /Nunca vayas más atrás de hace 90 días/, "la ventana es de 90 días");
   assert.doesNotMatch(skill, /`desde` = la fecha \(`AAAA-MM-DD`\) de `datosAl`/, "ya no se pide desde la fecha exacta");
   assert.match(skill, /Cada id va una sola vez/, "el margen no duplica lo guardado");
   assert.match(read("skills/radar/references/esquema.md"), /10 días antes de la fecha de `datosAl`/);
 });
 
-test("términos: con y sin fecha de cierre solo se leen los que los mencionan, de 30 días, y el juicio es el mismo", () => {
+test("términos: con y sin fecha de cierre solo se leen los que los mencionan, de 90 días, y el juicio es el mismo", () => {
   const esquema = read("skills/radar/references/esquema.md");
   assert.ok(esquema.includes("| `terminos` |"), "el campo se llama terminos");
   assert.doesNotMatch(esquema, /\| `terminosSinCierre` \|/, "el campo viejo ya no es un campo del radar");
   assert.match(esquema, /Un radar de la 0\.1\.45 a la 0\.1\.47 los guardó como `terminosSinCierre`/, "dice cómo se convierte el viejo");
   assert.doesNotMatch(esquema, /Todos los demás/, "ya no hay segunda parte con los demás");
-  assert.match(esquema, /Se leen los procesos publicados en los últimos 30 días que mencionan algún término/, "con cierre solo se leen los que los mencionan");
+  assert.match(esquema, /Se leen los procesos publicados en los últimos 90 días que mencionan algún término/, "con cierre solo se leen los que los mencionan");
   const skill = read("skills/radar/SKILL.md");
   assert.doesNotMatch(skill, /son dos partes/, "ya no hay dos partes");
   assert.doesNotMatch(skill, /`frases_excluir` = `terminos`/, "ningún término se pasa a frases_excluir");
