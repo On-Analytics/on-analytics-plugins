@@ -41,8 +41,8 @@ Lee `references/esquema.md` antes de escribir. Tiene los campos exactos.
 5. **Guarda** sin pedir confirmación: `set` de `perfil/empresa` si no existe; si existe, `update` con `if_version` de los campos cambiados y `updatedAt`.
 6. **Responde** corto:
    - El perfil en pocas líneas, y si salió de SECOP, de qué periodo y que corrija lo que no sea.
-   - Si no hay radares: ofrece en una línea buscar licitaciones con este perfil. Si acepta, sigue la skill `radar`.
-   - Si hay radares y alguno deja de encajar (algo que ya no ofrece, una región nueva, otro rango de valor), propón el ajuste en una frase. Si acepta, sigue «Cambiar un radar» de la skill `radar`. No cambies radares por tu cuenta.
+   - Si no hay radares: ofrece en una línea buscar licitaciones con este perfil. Si acepta, sigue la skill `radar`, que propone un radar por cada línea de negocio (cada cosa distinta que ofrece).
+   - Si hay radares y alguno deja de encajar (algo que ya no ofrece, una región nueva, otro rango de valor), propón el ajuste en una frase. Si acepta, sigue «Cambiar un radar» de la skill `radar`. Si ofrece algo nuevo que ningún radar cubre, propón agregarlo como una línea nueva, o sea otro radar. No cambies radares por tu cuenta.
 
 ## Ver el perfil («qué sabes de mi empresa»)
 
