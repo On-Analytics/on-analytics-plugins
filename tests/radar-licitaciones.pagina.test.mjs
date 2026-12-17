@@ -288,6 +288,27 @@ test("Tarjeta: el objeto va primero, luego la entidad y el motivo; un solo cierr
   } finally { close(); }
 });
 
+test("Cierre con hora: «3:30 p. m.» junto a la fecha cuando la entidad la publica; sin hora o con hora inválida, solo la fecha", async () => {
+  const conHora = (cols) => {
+    filtrable(cols);
+    const items = cols.radarResults[1].data.items;
+    items[0].cierreHora = "15:30";
+    items[1].cierreHora = "09:05";
+    items[2].cierreHora = "25:99";
+  };
+  const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak: conHora });
+  try {
+    assert.deepEqual(errors, []);
+    const chips = [...[...d.querySelectorAll("#radars article.card")][1].querySelectorAll(".res-item .closes")].map((c) => text(c));
+    assert.ok(chips.some((t) => /· .+, 3:30 p\. m\.$/.test(t)), "15:30 se muestra como 3:30 p. m.");
+    assert.ok(chips.some((t) => /, 9:05 a\. m\.$/.test(t)), "09:05 se muestra como 9:05 a. m.");
+    assert.ok(chips.some((t) => /^Cierra en \d+ días · [^,]+$/.test(t)), "sin hora o con hora inválida: solo la fecha");
+    assert.ok(chips.every((t) => !/NaN|undefined|null|25:99/.test(t)), "ninguna hora inválida llega a la pantalla");
+    const titulo = [...d.querySelectorAll(".res-item .closes")].map((c) => c.getAttribute("title")).find((t) => /3:30/.test(t));
+    assert.match(titulo, /hora de Colombia/);
+  } finally { close(); }
+});
+
 test("Filtros del radar: por relevancia, fase y departamento, sin escribir en la base de datos", async () => {
   const { d, errors, close } = await render({ tab: "radar", open: { rB: true }, tweak: filtrable });
   try {

@@ -72,6 +72,7 @@ Cada elemento de `items`:
 | `modalidad` | `modalidad` |
 | `publicado` | `fecha_publicacion` (`AAAA-MM-DD`) |
 | `cierre` | `cierre_recepcion` (`AAAA-MM-DD`); `null` si no publica fecha de cierre |
+| `cierreHora` | `cierre_hora` (`HH:MM`, hora de Colombia) cuando la entidad la publica y el proceso tiene `cierre`; `null` o ausente si no. No la supongas. La página la muestra junto al cierre. |
 | `sinCierre` | `true` si el proceso no publica fecha de cierre (`sin_plazo: true` en la respuesta). Los demás: ausente o `false`. |
 | `valor` | `presupuesto` como entero |
 | `departamento` | `departamento` |
