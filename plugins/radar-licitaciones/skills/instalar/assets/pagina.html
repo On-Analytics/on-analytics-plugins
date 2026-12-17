@@ -1,6 +1,6 @@
 <title>Radar de Licitaciones</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="radar-licitaciones-version" content="0.1.60">
+<meta name="radar-licitaciones-version" content="0.1.61">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: header with data freshness and the phrase to say to Claude; tabs Radar / Mis procesos / Perfil. The page only reads its db (the profile tab is read-only); Claude writes it from the chat. */
@@ -343,11 +343,17 @@ function daysTo(s){
   if(!s) return NaN;
   return Math.round((Date.parse(String(s).slice(0,10)+"T00:00:00Z")-Date.parse(todayStr()+"T00:00:00Z"))/86400000);
 }
-function closesChip(cierre){
+/* "HH:MM" (Colombia time, as the server gives it) to "3:30 p. m."; anything else is no hour at all. */
+function fmtHora(s){
+  var m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(s||"")); if(!m) return "";
+  var hh=Number(m[1]); return ((hh%12)||12)+":"+m[2]+" "+(hh<12?"a. m.":"p. m.");
+}
+function closesChip(cierre,hora){
   var d=daysTo(cierre);
   if(isNaN(d)) return h("span",{class:"closes nodate",title:"No publicó fecha de cierre: confirma en SECOP que sigue abierto"},"Sin fecha de cierre");
-  var txt=d<0?"Cerró":d===0?"Cierra hoy":d===1?"Cierra mañana":"Cierra en "+d+" días", when=fmtShort(cierre);
-  return h("span",{class:"closes"+(d<0?" late":d<=3?" soon":""),title:"Cierre "+fmtDay(cierre)},txt+(when&&d>1?" · "+when:""));
+  var txt=d<0?"Cerró":d===0?"Cierra hoy":d===1?"Cierra mañana":"Cierra en "+d+" días", when=fmtShort(cierre), hr=fmtHora(hora);
+  var tail=d>1&&when?" · "+when+(hr?", "+hr:""):(d>=0&&hr?" · "+hr:"");
+  return h("span",{class:"closes"+(d<0?" late":d<=3?" soon":""),title:"Cierre "+fmtDay(cierre)+(hr?", "+hr+" (hora de Colombia)":"")},txt+tail);
 }
 function dbErrText(e){
   var c=e&&e.code;
@@ -472,7 +478,7 @@ function resultItem(it,seen,rid){
     h("p",{class:"obj"},it.objeto||"Sin descripción"),
     h("p",{class:"ent"},it.entidad||"Entidad sin nombre"),
     typeof it.motivo==="string"&&it.motivo.trim()?h("p",{class:"why"},h("b",null,"Por qué, según Claude: "),it.motivo.trim()):null,
-    h("div",{class:"chips"},isNew?h("span",{class:"badge-new"},"Nuevo"):null,tierChip(it),faseChip(it.fase),closesChip(it.cierre)),
+    h("div",{class:"chips"},isNew?h("span",{class:"badge-new"},"Nuevo"):null,tierChip(it),faseChip(it.fase),closesChip(it.cierre,it.cierreHora)),
     h("div",{class:"res-meta"},
       h("span",{title:typeof it.valor==="number"?fmtMoney(it.valor):null},fmtMoneyShort(it.valor)),
       it.modalidad?h("span",null,it.modalidad):null,
