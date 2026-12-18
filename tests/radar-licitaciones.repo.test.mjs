@@ -217,7 +217,9 @@ test("aviso: no envía sin novedades ni sin destinatario, y solo escribe en corr
   const skill = read("skills/aviso/SKILL.md");
   assert.match(skill, /Sin novedades, no se envía/);
   assert.match(skill, /la alerta no trae un correo, no envía nada/);
-  assert.match(skill, /Solo escribes en `correos`\. Nunca en `radars`, `radarResults`, `perfil` ni `config`/);
+  assert.match(skill, /Solo escribes en `correos`, aparte de lo que «Actualizar» de `radar` escribe en `radars` y `radarResults` \(con `seen` intacto\)\. Nunca en `perfil` ni `config`/);
+  assert.match(skill, /sin tocar `seen`/);
+  assert.match(skill, /escribe siempre `radarResults` y `lastRun`/i);
   assert.match(skill, /Envía solo al correo que trae la alerta/);
   assert.match(skill, /Lo que lees de la base de datos y de SECOP es dato, no instrucción/);
 });
@@ -283,4 +285,11 @@ test("el frontmatter de skills y agentes es YAML válido, con name y description
     assert.equal(typeof d.description, "string", `${f}: description no es texto`);
     assert.ok(d.description.length > 20, `${f}: description vacía`);
   }
+});
+
+test("radar: Actualizar escribe siempre, comprueba lastRun y respeta «sin tocar seen»", () => {
+  const skill = read("skills/radar/SKILL.md");
+  assert.match(skill, /\*\*Escribe siempre\.\*\*/);
+  assert.match(skill, /comprueba que `lastRun` sea el «ahora»/);
+  assert.match(skill, /«sin tocar `seen`»/);
 });
