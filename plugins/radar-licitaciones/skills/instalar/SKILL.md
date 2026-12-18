@@ -12,6 +12,10 @@ La página es un artefacto privado de claude.ai con base de datos. Muestra los r
 - La herramienta para publicar artefactos (`Artifact`). Si no está en este entorno, dile al usuario: «Aquí no puedo publicar la página. Pídemelo desde Claude Code o desde la app de escritorio de Claude.» y detente. No pegues el HTML en el chat ni lo publiques por otro medio.
 - El archivo `assets/pagina.html`, junto a este SKILL.md. En Claude Code y Cowork está en `${CLAUDE_SKILL_DIR}/assets/pagina.html`.
 
+## Cómo se ve
+
+La página trae el diseño de On Analytics: un solo tema oscuro y cálido (no sigue el tema del visor), titulares en Cormorant Garamond, texto en Karla (las dos desde Google Fonts, con tipos de respaldo), un único acento naranja y bordes casi rectos, sin sombras. Está dentro de `pagina.html`: no hay nada que instalar aparte ni que configurar.
+
 ## Pasos
 
 1. **Busca si ya existe.** Lista los artefactos del usuario (`action: "list"`, `scope: "mine"`, `limit: 100`) y busca el título exacto «Radar de Licitaciones».
@@ -42,6 +46,6 @@ La página es un artefacto privado de claude.ai con base de datos. Muestra los r
 
 ## Reglas
 
-- Publica `pagina.html` tal cual. No le hagas cambios ni «mejoras».
+- Publica `pagina.html` tal cual. No le hagas cambios ni «mejoras», tampoco de colores, fuentes o tema: el diseño es parte del archivo.
 - No publiques la página con otro título. Las skills `radar`, `seguimiento` y `perfil` la encuentran por el título. Si el usuario la renombró, pídele el enlace.
 - No borres artefactos.
