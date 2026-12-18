@@ -146,6 +146,19 @@ test("El objeto sale completo: la página no lo recorta", async () => {
   } finally { close(); }
 });
 
+test("Diseño On Analytics: tema oscuro único, tipografías del sistema, acento naranja y barra de marca", () => {
+  const css = html.match(/<style>[\s\S]*?<\/style>/)[0];
+  assert.match(css, /--accent:#e2793f/i, "el acento es el naranja del sistema");
+  assert.match(css, /--surface-900:#1b1a18/i);
+  assert.match(css, /color-scheme:dark/, "tema oscuro");
+  assert.doesNotMatch(css, /prefers-color-scheme|data-theme/, "sin tema claro");
+  assert.match(html, /family=Cormorant\+Garamond[^"]*family=Karla/, "las dos tipografías, desde Google Fonts");
+  assert.doesNotMatch(html, /IBM\+Plex|IBM Plex/, "ya no usa la tipografía anterior");
+  assert.doesNotMatch(css, /box-shadow/, "sin sombras");
+  assert.doesNotMatch(css, /border-radius:\s*(?:[3-9]|[1-9]\d)px/, "bordes casi rectos");
+  assert.match(html, /<nav class="topbar"[\s\S]*On Analytics/, "barra de marca");
+});
+
 test("Radar con tope: 100 procesos (50 + publicados desde la última vez), total de la primera llamada", async () => {
   const item = (i) => ({ id: "CO1.REQ.T" + i, entidad: "ENT " + i, objeto: "OBJ " + i, cierre: FUTURE, valor: 5,
     modalidad: "Licitación pública", url: "https://community.secop.gov.co/T" + i, estado: "Publicado", fase: "Presentación de ofertas" });
